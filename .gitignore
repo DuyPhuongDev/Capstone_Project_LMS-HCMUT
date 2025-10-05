@@ -1,0 +1,62 @@
+# LaTeX temporary files
+*.aux
+*.log
+*.toc
+*.lof
+*.lot
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.dvi
+*.bbl
+*.bcf
+*.blg
+*.run.xml
+
+# PDF output (uncomment if you want to ignore PDFs)
+# *.pdf
+
+# BibTeX
+*.bib.bak
+*.bib.sav
+
+# LaTeX Workshop (VSCode extension)
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+.history/
+
+# MiKTeX specific
+*.tcp
+*.tps
+*.lpr
+
+# Build directory
+build/
+
+# Auxiliary and intermediate files
+_minted*/
+*.pyg
+*.listing
+*.nav
+*.snm
+*.vrb
+*.xdv
+
+# Editor backup files
+*~
+*.bak
+*.backup
+.*.swp
+
+# Generated files
+*.pdf_tex
+*.eps_tex
+
+# System files
+.DS_Store
+Thumbs.db
