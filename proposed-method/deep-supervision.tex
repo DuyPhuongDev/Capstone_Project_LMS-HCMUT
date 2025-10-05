@@ -1,0 +1,123 @@
+\section{DS$^2$Net: MDE-Segmentation Joint Learning Architecture with Deep Supervision}
+\subsection{Overview}
+% Given an RGB input image $x_{rgb}$, our network predicts a semantic segmentation mask $\hat{y}_{semantic} \in \mathbf{R}^{H \times W \times N_{class}} $ and a depth map $\hat{y}_{depth} \in \mathbf{R}^{H \times W \times 1}$, where $N_{class}$ denotes the number of semantic segmentation classes. The final segmentation mask can be obtained by taking $argmax$ along the channel dimension of model's segmentation output. While the estimated depth map can either be relative or metric depth based on the objective loss function the model was trained on. The network adopts an encoder-decoder framework \cite{birkl2023midas, bhat2023zoedepth, ranftl2021vision, yang2024depth} as illustrated in Figure \ref{fig:pipeline-overview}.
+
+% We utilize a backbone network as the encoder to extract high-level semantic information from RGB images. The backbone network is designed to extract image
+% semantic embedding, which is crucial for depth estimation and semantic segmentation. In our work, we conduct experiments with 2 backbones as our encoder, BeiT \cite{bao2021beit} and DINOv2 \cite{oquab2023dinov2}, and DPT \cite{ranftl2021vision} as our decoder, originated from previous work \cite{birkl2023midas, bhat2023zoedepth, yang2024depth}.
+
+% The proposed network can predict either relative depth or metric depth map. When training on metric depth, we utilize the metric bins module proposed by Bhat et al. \cite{bhat2023zoedepth}. The metric bins module outputs metric depth and follows the adaptive binning principle, originally introduced in \cite{bhat2021adabins}. Furthermore, we introduce multiscale deep supervision heads to predict both depth maps and semantic segmentation masks in intermediate levels. This helps stabelized the training outcome as well as boosting the performance of both tasks. The whole pipeline can be train end-to-end.
+
+
+Given an RGB input image $x_{rgb}$, our network predicts a semantic segmentation mask $\hat{y}_{seg} \in \mathbb{R}^{H \times W \times N_{class}} $ and a depth map $\hat{y}_{depth} \in \mathbb{R}^{H \times W \times 1}$, where $N_{class}$ denotes the number of semantic segmentation classes. The final segmentation mask is obtained by taking the argmax along the channel dimension of the model's segmentation output. The estimated depth map can be either relative or metric, depending on the objective loss function used during training. Our network employs an encoder-decoder framework, as depicted in Figure \ref{fig:pipeline-overview} \cite{birkl2023midas,bhat2023zoedepth,ranftl2021vision,yang2024depth}.
+
+\begin{figure} 
+    \centering
+    \includegraphics[width=1\linewidth]{proposed-method//images/overall-architecture.png}
+    \caption[An overview of the DS$^2$Net architecture]{\textbf{An overview of the DS$^2$Net architecture.} Following the encoder–decoder architecture, extracting multi-scale features for joint depth estimation and semantic segmentation, deep supervision heads are added to apply auxiliary losses at intermediate decoder stages during training, and a metric bins module refines the metric depth map.}
+    \label{fig:pipeline-overview}
+    \vspace{10px}
+\end{figure}
+
+We leverage a backbone network as the encoder to extract high-level semantic information from RGB images. This backbone is designed to generate image semantic embeddings, which are crucial for both depth estimation and semantic segmentation. In this work, we conduct experiments using two different backbones as our encoder: BeiT \cite{bao2021beit} and DINOv2 \cite{oquab2023dinov2}; for the decoder, we utilize DPT \cite{ranftl2021vision}, drawing inspiration from previous research \cite{birkl2023midas,bhat2023zoedepth,yang2024depth}.
+
+Our proposed network can predict either relative or metric depth maps. When training on metric depth estimation, we integrate the metric bins module introduced by Bhat et al. \cite{bhat2023zoedepth}. This module outputs metric depth and operates based on the adaptive binning principle, initially presented in \cite{bhat2021adabins}. Furthermore, we incorporate multiscale deep supervision heads to predict both depth maps and semantic segmentation masks at intermediate levels. This strategy helps stabilize the training process and enhances the performance of both tasks. The entire pipeline can be trained end-to-end.
+
+
+\subsection{Architecture Details}
+\textbf{Encoder-Decoder architecture.} Our MDE-Segmentation joint learning architecture offers flexibility in modifying the backbone network, as long as the network is capable of producing a hierarchical representation—whether it is a CNN-based network such as \cite{he2016deep, szegedy2016rethinking, tan2019efficientnet, liu2022convnet, woo2023convnext} or a ViT-based network such as \cite{dosovitskiy2020image, liu2021swin, liu2022swin, bao2021beit}.
+
+The encoder receives an RGB image $x_{rgb}$ as input and extracts features from it. These intermediate feature maps are sent to the decoder via residual connections. The decoder's task is to reconstruct spatial information from these feature maps, while also conveying depth and semantic segmentation information, both of which are learned during optimization.
+
+In our experiments, we followed two previous studies and used MiDaS v3.1 (BEiT large) \cite{birkl2023midas} and DINOv2 (ViT Large) \cite{oquab2023dinov2} as the encoder. Since these architectures are Vision Transformer-based networks, their intermediate feature maps are in the form of $(L, C)$, which are then reshaped into $(H, W, C)$ and passed through convolutional layers. Furthermore, to facilitate multi-scale feature reconstruction, these feature maps are passed through the resampling module proposed in \cite{ranftl2021vision} (which can be plain convolution, transposed convolution, or simply an Identity layer). At this point, the feature maps are transformed into the form $(sH, sW, C)$ with $s \in \{\frac{1}{32}, \frac{1}{16}, \frac{1}{8}, \frac{1}{4}\}$.
+
+\textbf{Segmentation Head and Depth Estimation Head.} Following the approach proposed by Taghavi et al. \cite{taghavi2024swinmtl}, we employ simple yet effective regression heads for both semantic segmentation and depth estimation. Each head receives the same final feature map from the decoder and processes it through multiple convolutional layers with ReLU activation functions. These two heads share a similar architecture, differing only in their final output convolutional layers: the segmentation head predicts $N_{class}$ channels, while the depth head predicts a single channel. 
+
+We opted for this simple yet effective regression head for several reasons: it can leverage feature maps from a single encoder-decoder architecture without introducing additional parameters that could lead to high latency and memory overhead like previous research \cite{hoyer2023improving}; furthermore, semantic segmentation, which is a relatively easier task that can overfit quickly, can serve as an effective auxiliary task for the more challenging and ill-posed problem of monocular depth estimation.
+
+% \textbf{Deep Supervision Heads.} Inspired from deep supervised loss (\ref{subsubsection:deep-supervision-loss}) - a well-known loss function for semantic segmentation, we employ multiple Conv1x1 projection heads for 5 intermediate feature maps with resolutions of $\frac{H}{32} \times \frac{W}{32}$, $\frac{H}{16} \times \frac{W}{16}$, $\frac{H}{8} \times \frac{W}{8}$, $\frac{H}{4} \times \frac{W}{4}$, and $\frac{H}{2} \times \frac{W}{2}$. Taken each feature map as input, 2 Conv1x1 projection heads predict semantic segmentation mask and depth map.
+
+\textbf{Deep Supervision Heads.} To incorporate deep supervision loss (\ref{subsubsection:deep-supervision-loss}), we employ multiple Conv1x1 projection heads for 5 intermediate feature maps as illustrated in Figure \ref{fig:deepsup-heads}. Let $f^s$ be a feature map at scale $s \in \{\frac{1}{32}, \frac{1}{16}, \frac{1}{8}, \frac{1}{4}, \frac{1}{2} \} $ relative to the resolution $H \times W$, for each intermediate feature map $f^s$, we apply two point-wise convolution projection operations to predict a segmentation mask $\hat{y}_{seg}^{s} \in \mathbb{R}^{sH\times sW \times N_{class}}$ and a depth map $\hat{y}_{depth}^{s} \in \mathbb{R}^{sH\times sW \times 1}$.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{proposed-method//images/deepsup-heads.png}
+    \caption[Deep supervision heads]{\textbf{Deep supervision heads.} Each head applies 2 point-wise convolutions to decoder features \( f^s \), producing depth \( \hat{y}^s_{\text{depth}} \in \mathbb{R}^{sH \times sW \times 1} \) and segmentation \( \hat{y}^s_{\text{seg}} \in \mathbb{R}^{sH \times sW \times N_{\text{class}}} \) outputs at each scale \( s \).}
+    \label{fig:deepsup-heads}
+    \vspace{10px}
+\end{figure}
+
+Applying deep supervision at multiple scales with lightweight point-wise projection convolutions helps the network to learn rich hierarchical representations, thereby stabilizing the training process and enhancing the final performance for both tasks. The effect of applying deep supervision is demonstrated in subsequent sections \ref{ablation-study}.
+
+\textbf{Probability Distribution Function.} as proposed in ZoeDepth paper \cite{bhat2023zoedepth}, a Log-Binomial function is applied on the concatenation of a relative depth output, the last feature map from Depth Estimation Head, and feature map $f^{\frac{1}{2}}$ upsampled to match the output's spatial resolution, in order to produce a probability distribution in form of a tensor of shape $(N_{bins} \times H \times W)$. However, it can be interchanged with the old-school SoftMax function, since the performance improvement is insignificant. In our experiments, we do not change probability distribution function's configuration, which is the favor of choices. We use Log-Binomial for our MiDaS variance and SoftMax for out DINOv2 variance.
+
+\textbf{Metric Bins Module.} Inherited directly from \cite{bhat2023zoedepth}, the feature maps $f^s$ at five different scales are fed into this module. Each scale level has a corresponding sub-module consisting of a projector and an attractor. The input features at each level are first transformed into 1-dimensional bin embeddings by the projector. At the lowest scale level ($\frac{1}{32}$), the attractor generates an initial set of $N_{bins}$ bin centers. These bin embeddings are then progressively upsampled and combined with the bin embeddings from the next higher scale (e.g., from $\frac{1}{32}$ to $\frac{1}{16}$). The attractor at each higher level uses this combined representation to predict a set of attraction points, which are used to refine the bin centers. The updated bin centers 
+$c_i'$ are computed as $c_i' = c_i + \Delta c_i$, where the adjustment $\Delta c_i$ is defined as:
+\begin{equation*}
+    \Delta c_i = \sum_{k=1}^{n_a}(a_k - c_i)e^{-\alpha|a_k-c_i|^\gamma}
+\end{equation*}
+
+\noindent where $n_a$ is the number of attractor points, $c_i$ is the previous bin center, $\alpha$ and $\gamma$ are used to config the strength of these attractors.
+
+
+\subsection{Training Strategies}
+\label{sec:training-strat}
+We train our proposed DS$^2$Net in two stages: pretraining on a synthetic dataset, followed by finetuning on a real-world dataset.  We also explore different variations of
+pretraining (different model weights initialization, synthetic depth distribution, randomly applying texture from real dataset,..). From the results, we finally come the decision of choosing MiDaS \cite{birkl2023midas} and DINOv2 \cite{oquab2023dinov2} to initialize model weights prior to training on our synthetic dataset.
+
+% Unlike previous studies \cite{yang2024depth, bhat2023zoedepth}, which utilize relative monocular depth estimation models pretrained on massive datasets, our model is trained solely on our own data, which is considerably smaller in scale. Although this leads to some performance drop, we incorporate semantic segmentation and deep supervision losses to improve the model's learning capability. As a result, DS$^2$Net achieves performance comparable to state-of-the-art methods. Additionally, we conduct a study on the impact of pretraining using either relative depth or metric depth objective.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{proposed-method//images/training-strategy.png}
+    \caption[Training scheme of DS$^2$Net]{\textbf{Training scheme of DS$^2$Net.} The network jointly optimizes semantic segmentation and depth estimation using task-specific supervision losses $\mathcal{L}_{\text{seg}}$ and $\mathcal{L}_{\text{depth}}$. Deep supervision heads provide auxiliary losses $\mathcal{L}_{\text{seg-ds}}$ and $\mathcal{L}_{\text{depth-ds}}$ at intermediate stages to improve convergence and performance.}
+    \label{fig:training-strategies}
+    \vspace{10px}
+\end{figure}
+
+
+
+\textbf{Training on HCMUT-SynDE dataset.} We first train our monocular depth estimation model on our synthetic HCMUT-SynDE dataset. Since the DINOv2 \cite{oquab2023dinov2} encoder lacks a depth estimation decoder, we train the model on relative depth using our dataset. Note that during this relative depth pretraining phase, the metric bins module is omitted, as previously discussed. When using MiDaS \cite{birkl2023midas} as the backbone, which is already an end-to-end relative depth estimation model, we instead train DS$^2$Net on metric depth ground truth, incorporating the metric bins module accordingly. In both training strategies, we apply semantic segmentation and deep supervision losses to enhance learning.
+
+Finally, we evaluate the resulting model variants on both relative and metric depth estimation tasks using our dataset, prior to finetuning on the real-world dataset.
+
+\textbf{Finetuning Metric Depth Estimation on the NYU Depth v2 Dataset.} With the pretrained models, we proceed to train DS$^2$Net on metric depth estimation using the NYU Depth v2 dataset \cite{silberman2012indoor}. Notably, this dataset does not include ground truth semantic segmentation labels for all samples—only a subset is annotated, as provided by Couprie et al. \cite{couprie2013indoor}. To overcome this limitation, we leverage GeminiFusion \cite{jia2024geminifusion}, a state-of-the-art multimodal semantic segmentation model that takes both RGB images $x_{rgb}$ and corresponding ground truth depth maps $y_{depth}$ as inputs. By incorporating both visual and geometric cues, GeminiFusion \cite{jia2024geminifusion} achieves better performance compared to previous methods, to help producing high-quality pseudo-semantic segmentation labels. These labels are then used to provide semantic supervision for training DS$^2$Net. 
+
+\subsection{Objective Function}
+During the training phase, the following four losses are
+adopted: 
+% \textbf{Depth Loss:} tùy thuộc vào bài toán chúng tôi giải quyết, depth loss có thể là scale-shift invariance loss cho relative depth estimation, hoặc scale invariance log loss cho metric depth estimation. Let $\mathcal{L}_{depth} = \rho(\hat{y}_{depth}, y_{depth})$ denotes our Depth Loss, where $\hat{y}_{depth}$, $y_{depth}$ are output depth from DS$^2$Net (either relative or metric) and ground truth depth, respectively, $\rho$ = $L_{SILog}$ in case of metric depth estimation, $\rho$ = $L_{SSI}$ in case of relative depth estimation.
+
+\textbf{Depth Loss:} Depending on the specific depth estimation task, we adopt different loss functions. For relative depth estimation, we use a scale-shift invariant loss, while for metric depth estimation, we employ the scale-invariant log loss. Formally, we define the depth loss as
+
+\begin{equation}
+\mathcal{L}_{\text{depth}} = \rho(\hat{y}_{\text{depth}}, y_{\text{depth}}),
+\end{equation}
+
+where $\hat{y}_{\text{depth}}$ denotes the predicted depth map from DS$^2$Net (either relative or metric), and $y_{\text{depth}}$ is the ground truth depth map. The loss function $\rho$ is set to $\mathcal{L}_{\text{silog}}$ (eq. \ref{SILogLoss}) for metric depth estimation, and to $\mathcal{L}_{\text{ssi}}$ (eq. \ref{ssi-loss}) with least-square method (eq. \ref{least-squre-method}) for relative depth estimation.
+
+\textbf{Deep Supervision Depth Loss:} Inspired by deep supervision strategies in semantic segmentation, we extend this approach to depth estimation by introducing supervision at multiple intermediate stages of the network. Formally, the deep supervision depth loss is defined as:
+\begin{equation}
+\mathcal{L}_{\text{depth-ds}} = \sum_{s \in S}^{} \lambda_s \cdot \rho(\hat{y}^s_{depth}, y^s_{depth}),
+\end{equation}
+where $S=\{\frac{1}{32},\frac{1}{16},\frac{1}{8},\frac{1}{4},\frac{1}{2}\}$, $\hat{y}^s_{depth}$ is the predicted depth map at scale $s$, $y^s_{depth}$ is the downsampled version of ground truth depth map at scale $s$, $\lambda_s$ is the weighting factor for the scale $s$, and $\rho$ is the depth loss function as discussed.
+
+% \textbf{Segmentation Loss:} 
+\textbf{Semantic Segmentation Loss.}  
+To supervise the semantic segmentation branch of DS$^2$Net, we adopt a combined loss (\ref{combine-loss}), formulated as:
+\begin{equation}
+\mathcal{L}_{\text{seg}} = \alpha \cdot \mathcal{L}_{\text{CE}}(\hat{y}_{seg},y_{seg}) + (1 - \alpha) \cdot \mathcal{L}_{\text{dice}}(\hat{y}_{seg},y_{seg}),
+\end{equation}
+where $\hat{y}_{seg}$ is the predicted segmentation map and $y_{seg}$ is the ground truth segmentation mask, $\alpha \in [0, 1]$ s a hyperparameter that balances the two loss functions.
+
+\textbf{Deep Supervision Segmentation Loss.}  
+Similar to depth estimation, we apply deep supervision in the semantic segmentation branch by introducing auxiliary segmentation predictions at intermediate layers. Each auxiliary output is trained using the same combined CE and Dice loss. The deep supervision segmentation loss is given by:
+\begin{equation}
+\mathcal{L}_{\text{seg-ds}} = \sum_{s \in S} \lambda_s \cdot \left( \alpha \cdot \mathcal{L}_{\text{CE}}(\hat{y}^s_{seg},y^s_{seg}) + (1 - \alpha) \cdot \mathcal{L}_{\text{dice}}(\hat{y}^s_{seg},y^s_{seg}) \right),
+\end{equation}
+where $\hat{y}^s_{seg}$ is the predicted segmentation map at scale $s$, $y^s_{seg}$ is the ground truth mask downsampled to the same scale, and $\lambda_s$ is the supervision weight at scale $s$. The set of scales $S$ matches those used for depth supervision.
+
+The full objective for the DS$^2$Net is formed as follow:
+\begin{equation}
+\mathcal{L}_{\theta} = \lambda_{\text{depth}} \cdot \mathcal{L}_{\text{depth}} + \lambda_{\text{depth-ds}} \cdot \mathcal{L}_{\text{depth-ds}} + \lambda_{\text{seg}} \cdot \mathcal{L}_{\text{seg}} + \lambda_{\text{seg-ds}} \cdot \mathcal{L}_{\text{seg-ds}},
+\end{equation}
+where $\lambda_{\text{depth}}$, $\lambda_{\text{depth-ds}}$, $\lambda_{\text{seg}}$, $\lambda_{\text{seg-ds}}$ are balancing weights of different terms.

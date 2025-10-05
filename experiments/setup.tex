@@ -1,0 +1,49 @@
+\section{Experimental Setup}
+
+% Another direction we explored was the impact of texture selection on training results. We compared two versions of our dataset: one using textures taken from the training set of the NYUv2 benchmark, and one with original textures. Our goal was to understand whether the color distribution in our data, when different from or similar to the benchmark, would affect performance. We also conducted a small additional test using textures from the NYUv2 test set to see if it would influence the outcome.
+
+% The experimental results showed that using NYUv2 textures had little to no impact on the final performance.
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.75\linewidth]{related-work/images/nyu-texture-evaluation.png}
+%     \caption{Quantitative evaluation results on NYU-V2 dataset (Ablation study on different textures)}
+%     \label{fig:snyu-texture-evaluation}
+% \end{figure}
+
+% We also looked into the effect of depth distribution. We observed that the way depth values are distributed can affect the training process. To test this, we generated two versions of our dataset: one with a depth distribution that closely matches the NYUv2 benchmark, and another with the distribution shifted to the right. The results showed that depth distribution does make a difference. The version with overlapping depth values led to higher accuracy after pretraining on our data and finetuning on NYUv2, compared to the shifted version.
+
+% We conducted a variety of experiments using two state-of-the-art monocular depth estimation models: ZoeDepth \cite{bhat2023zoedepth} and DepthAnything \cite{yang2024depth}. Both models were trained on our custom synthetic dataset and later fine-tuned on the NYUv2 benchmark. The training process employed SILogLoss as the loss function, and performance was evaluated using standard depth metrics including a1, a2, a3, AbsRel, RMSE, and Log10, as described in Section 6.2.
+
+% For the NYUv2 dataset, we used the refined training set of 24,000 images, which was selected from the original 400,000 raw frames based on the Eigen split, and a test set of 654 images. Training was conducted with a batch size of 8 for a total of 15 epochs. All experiments were run on an NVIDIA A100 GPU (40 GB VRAM), with each epoch taking approximately three hours.
+
+% % vẽ cây sơ đồ thể hiện cách thiết kế thí nghiệm
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.75\linewidth]{related-work/images/experiment-design.png}
+%     \caption{Overview of the experiment design}
+%     \label{fig:experiment-design}
+% \end{figure}
+
+% For our experiment setup, we focused on two main directions: improving the dataset and modifying the model architecture.
+
+% Firstly, to investigate the impact of dataset properties, we designed experiments around two main factors: color distribution and depth distribution. For color distribution, we compared the training results between versions of our dataset with and without NYUv2-style textures applied to the 3D objects, as illustrated in Figure 1. We also ran a small experiment using textures from the NYUv2 test set to see if this had any effect on performance. For depth distribution, we prepared two versions of our dataset: one with a depth range that closely overlaps with NYUv2, and another with a shifted range toward greater depth values. The purpose behind these experiments is to explore whether aligning our dataset with the benchmark dataset (NYUv2) in terms of color and depth distribution can provide meaningful benefits during training. We want to understand if our dataset can actively contribute to the model’s learning process or if it becomes irrelevant after fine-tuning
+
+% Secondly, we conducted ablation studies on the modifications of two state-of-the-art models ZoeDepth and DepthAnything. We explored three model configurations. The first is the original model, trained to predict only depth maps. The second adds deep supervision by applying intermediate losses at different layers to improve gradient flow and accuracy. The third extends the model to perform both depth estimation and semantic segmentation by adding an additional output branch. For this setup, we also prepared segmentation ground truth for both our dataset and the NYUv2 dataset to support joint training.
+
+
+For DepthAnything \cite{yang2024depth}, training utilized the pretrained DINOv2 \cite{oquab2023dinov2}. For Zoedepth \cite{bhat2023zoedepth}, we used pretrained weights from 12 datasets provided by DPT. A multi-objective optimization strategy \cite{sener2018multi} was employed alongside the AdamW \cite{loshchilov2017decoupled} optimizer, using a base learning rate of $0.000161$. The backbone was trained with a learning rate reduced by a factor of 10, while the metric head retained the base rate.
+
+Evaluation on our dataset included both depth and segmentation metrics. For the NYUDepth-v2 benchmark \cite{silberman2012indoor}, only depth metrics were reported due to the absence of ground-truth segmentation labels; pseudo semantic labels were used as detailed in Section~\ref{sec:training-strat}. An ablation study was conducted to assess the effect of deep supervision loss. Removing this loss resulted in a slight degradation in depth prediction performance. Full results are presented in Ablation~\ref{ablation-study}.
+
+All experiments were conducted on an NVIDIA A100 GPU. The training schedule consisted of 15 epochs on HCMUT-SynDE, followed by 15 epochs of fine-tuning on NYUDepth-v2, with a batch size of 16. Each epoch took approximately 4 hours on HCMUT-SynDE and 2 hours on NYUDepth-v2. In total, all experiments required roughly 2 months of GPU compute time.
+
+
+For dataset generation, we used a machine with an Intel i7-1165G7 (2.8GHz) CPU, Iris Xe integrated graphics, and 32GB RAM. The process took about 6 hours for generation and 1 hour for post-processing (including validation and zipping), requiring approximately 32GB of storage.
+
+
+
+
+
+
+

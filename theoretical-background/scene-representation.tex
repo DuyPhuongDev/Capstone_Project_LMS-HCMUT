@@ -1,0 +1,42 @@
+\section{Scene Representaion}
+
+\subsection{Point cloud}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{theoretical-background//images/pointcloud.png}
+    \caption{A point cloud from a laser scanner}
+    \label{fig:pointcloud}
+\end{figure}
+
+In 3D modeling, a point cloud is a collection of data points in a three-dimensional coordinate system, typically used to represent the external surface of an object or scene. Each point in a point cloud has spatial coordinates (x, y, z) and sometimes additional attributes such as color (RGB), intensity, and normals. Point clouds are often generated through 3D scanning technologies such as LiDAR (Light Detection and Ranging), photogrammetry, or depth sensors (e.g., structured light cameras). It can be converted into the familiar formats of mesh models, CAD models, or NURBS surface models through a process known as surface reconstruction.
+
+As a commonly used format, point cloud representation preserves the original geometric information in 3D space without any discretization. Therefore, it is the preferred representation for many scene understanding related applications such as autonomous driving and robotics.
+
+Point clouds have various applications, primarily in fields such as 3D modeling, robotics, and geospatial mapping. In 3D modeling and reconstruction, point clouds are used in computer vision and graphics to recreate detailed 3D models of physical objects and environments. In robotics and autonomous vehicles, point clouds play a crucial role in helping machines perceive their surroundings, enabling decision-making based on spatial understanding. Additionally, in geospatial mapping and surveying, LiDAR-based point clouds are instrumental in generating accurate maps and digital terrain models, which are used in geographic information systems (GIS).
+
+However, point clouds come with several challenges that can impact their effectiveness. These include noise and incompleteness due to sensor errors or occlusions, as well as varying data density depending on the sensor and environment. The resolution of point clouds may not be uniform, leading to uneven distribution of points, which can complicate analysis. Additionally, point cloud data is typically large, requiring advanced processing techniques to handle tasks such as filtering, and registration.
+
+% To address these challenges, several algorithms and processing techniques are used. Point cloud registration involves aligning multiple point clouds into a single coordinate system for further analysis. Surface reconstruction is the process of converting point clouds into 3D meshes or models, while segmentation and clustering help group points into distinct regions or objects. Denoising techniques are used to remove unwanted noise from the data, improving its quality and making it more suitable for applications such as modeling and mapping.
+
+\subsection{3D Mesh}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{theoretical-background//images/mesh.png}
+    \caption{Mesh}
+    \label{fig:mesh}
+\end{figure}
+
+In 3D computer graphics and computational geometry, a mesh is a collection of vertices, edges, and faces that defines the shape of a 3D object or surface. These components form a geometric representation that allows objects to be rendered, manipulated, and analyzed in 3D space. A general mesh may contain polygons with any number of vertices and require a moderately sophisticated data structure to store and display efficiently. Rectangular and triangular meshes are much simpler to work with and are useful for a wide variety of applications.
+
+There are several types of 3D mesh models, each with unique characteristics. 
+\begin{itemize}
+    \item \textbf{Polygon models}: Polygon models consist of individual parts that are connected to each other using edges and corners. This allows a three-dimensional object to be created.
+
+    \item \textbf{NURBS models}: Alternatively, you can also create a mesh model using mathematical calculations to make the surfaces of the model appear smoother and more flexible. This is called non-uniform rational b-spline (or short a NURBS model).
+
+    \item \textbf{Subdivision surface models}: Subdivision surface models utilize the advantages of both options mentioned and combine both models in one.
+\end{itemize}
+
+3D mesh models are crucial in various industries, including architecture and construction, where they help architects visualize buildings in a more realistic and immersive way compared to traditional 2D plans. In gaming and entertainment, 3D meshes are essential for animating characters, objects, and environments, providing lifelike visuals in video games and movies. Additionally, in product design, mesh models allow designers to identify potential flaws early in the development process, reducing the risk of costly errors during production. These applications highlight the versatility and importance of 3D mesh models in creating realistic visualizations and improving design accuracy.

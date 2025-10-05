@@ -1,0 +1,138 @@
+% \section{HCMUT-SynDE: An OpenGL-based Synthetic Dataset for Monocular Depth Estimation and Semantic Segmentation}
+
+% \section{An OpenGL-based Data Generation Application for Constructing the HCMUT-SynDE Synthetic Dataset for Monocular Depth Estimation and Semantic Segmentation}
+\section{An OpenGL-based Data Generation Application for MDE and Semantic Segmentation}
+
+\subsection{Application Overview}
+% We constructed this application utilizing OpenGL, leveraging computer graphics principles, and providing data augmentation techniques, together with matching from computer graphics to computer vision camera, enabling users to generate high-quality ground truth.
+
+% We developed this application using OpenGL, integrating core computer graphics principles with data augmentation techniques. By bridging graphics-based and vision-based camera models, the application enables the generation of high-quality ground truth for computer vision tasks.
+
+We constructed this application utilizing OpenGL, leveraging computer graphics principles, and providing data augmentation techniques. By bridging computer graphics and computer vision camera models, the application enables the generation of high-quality ground truth for computer vision tasks.
+
+The interface \ref{fig:data-generation-app} is organized into sections such as Scene, Object, Operations, Camera, Lighting, and Depth configuration, helping users quickly find and adjust the settings they need. Users can interactively load, position, and manipulate 3D objects, adjust lighting, camera settings, and scene parameters such as near/far planes. The app also supports automated workflows, allowing users to specify the number of objects and images to generate. The dataset is then captured automatically with randomized configurations, including scene, object, lighting, and camera settings.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{proposed-method//images/data-generation-app.png}
+    \caption{Our OpenGL-based Data Generation Application}
+    \label{fig:data-generation-app}
+\end{figure}
+
+% \subsection{Dataset Overview}
+
+% HCMUT-SynDE is an OpenGL-based synthetic dataset specifically designed for monocular depth estimation. It is structured into a training set and two distinct test sets: an in-domain test set and an out-of-domain test set, facilitating a comprehensive evaluation of model generalization. The training set consists of 52,500 pairs of RGB images and their corresponding ground truth depth maps, generated from 35 indoor 3D scenes populated with objects sourced from Google Scan Object (GSO). The in-domain test set comprises 1,750 RGB images derived from the same 3D scenes as the training set; however, due to randomized scene configurations, all images remain unique and distinct from those in the training set. The out-of-domain test set, on the other hand, consists of 250 RGB images from five entirely different 3D scenes that are not present in the training set, helping evaluate how well the model adapts to new, unseen environments. Our dataset provides metric depth measurements ranging from $1 \times 10^{-3}$ m to $10$ m, ensuring precise depth estimation for various computer vision applications. Unlike real-world datasets such as NYUv2 and KITTI, which suffer from sensor-induced noise and depth accuracy limitations, HCMUT-SynDE offers noise-free, high-resolution depth annotations. Its fully synthetic nature allows for unlimited scene augmentation and customizable configurations, making it a flexible benchmark for depth estimation research.
+
+% thêm bảng so sánh giữa các dataset
+% To generate this dataset, we employed a randomized camera placement strategy, sampling camera positions uniformly in 360 degrees instead of following predefined 3D trajectories. Additionally, random configurations were applied to scene elements, such as object placement and lighting conditions, ensuring diverse and realistic image variations. To prevent invalid or unnatural scenes, we set specific limits for each random configuration in every scene, making sure that object placements and environmental settings stay realistic and consistent. One important consideration is that the images in our training set incorporate randomized object positions, effectively serving as a form of data augmentation. However, for our test sets, we aim to evaluate model performance on a more standardized and realistic dataset; therefore, no objects are included in the test sets. This high degree of structured randomization allows us to create a large-scale dataset with minimal redundancy, significantly enhancing diversity. Compared to manually designed scenes, our approach is simpler, more scalable, and highly effective in producing realistic training data. By combining synthetic depth supervision with controlled randomness, HCMUT-SynDE serves as an efficient and scalable dataset, providing a promising alternative to sensor-based real-world datasets for robust depth estimation research.
+
+\subsection{Data Generation Pipeline}
+
+% Our data generation system is developed using PyOpenGL and ImGui to create an interactive application that supports dataset generation with customizable configurations. Beyond its use for our dataset, we aim to contribute this system as an open and extensible tool for the broader research community. By making it accessible, we hope to enable other users to utilize, modify, and extend the system to generate high-quality synthetic data tailored to their specific needs. This flexibility allows researchers and developers to create diverse datasets for various computer vision tasks, fostering innovation and improving the robustness of AI models trained on synthetic data.
+
+To construct this dataset, we gathered 3D scene models and objects from various online repositories, ensuring they met specific selection criteria. We focused on indoor environments and required models to be lightweight to optimize rendering efficiency. Additionally, each model had to include all essential files for proper visualization, specifically an OBJ file for geometry, an MTL file for material properties, and the necessary texture files. To further enhance dataset diversity, we also referenced certain scenes from SceneNet \cite{mccormac2017scenenet}, ensuring a well-structured selection of environments suitable for depth estimation tasks.
+
+We develop a framework to efficiently render 3D models using OpenGL, enabling real-time visualization and interactive dataset generation. Each downloaded model consists of an OBJ file containing vertex attributes, an MTL file specifying material properties for textures and lighting conditions, and a set of texture files that define surface appearances. To render a model, the OBJ file is first parsed to extract vertex positions, normals, and texture coordinates, which are then loaded into vertex buffers and sent to the GPU. The material properties defined in the MTL file, including diffuse, specular, and ambient reflectance, are processed and applied within the shading pipeline to ensure realistic lighting effects. Textures are loaded and bound to corresponding objects to enhance visual realism. 
+
+To adapt to variations in scene scale and structure, each scene is provided with a corresponding YAML configuration file. This file contains key parameters used during rendering and camera placement, such as the near and far plane distances, as well as the x\_range, y\_range, and z\_range that define the region for randomized camera positioning. The yaw\_range and pitch\_range are also included to control the range of camera angles, ensuring that the generated views are informative and avoid occluded or degenerate perspectives. Additionally, the YAML file specifies a scale\_range and scale\_unit used to randomize the size of Generic Scene Object (GSO) models in proportion to the scene. Since GSO objects are sourced from the same repository, a consistent scale\_unit is applied within each scene.
+
+For camera control, we establish a master camera to define the viewpoint, adjusting its yaw and pitch angles for flexible scene exploration. To maintain a natural and constrained perspective, the roll angle is fixed, and predefined limits are set for yaw and pitch, ensuring the camera remains focused on the region of interest while preventing unnatural viewpoints.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{proposed-method/images/imgui.png}
+    \caption*{(a) UI design for our application}
+
+    \vspace{1em} % thêm khoảng cách dọc nếu muốn
+
+    \includegraphics[width=0.8\linewidth]{proposed-method/images/data-generation-pipeline.png}
+    \caption*{(b) Our Data Generation Pipeline}
+
+    \caption{Overview of our UI design and data generation pipeline.}
+    \label{fig:ui-and-pipeline}
+\end{figure}
+
+\subsubsection{Depth Map}
+To obtain a depth map from a 3D model rendered using PyOpenGL as illustrated in Figure~\ref{fig:example-depth}, a structured pipeline is implemented to ensure accurate depth estimation. Initially, the 3D model is loaded and rendered within an OpenGL context, where appropriate shaders and camera transformations are applied. Depth testing is enabled to ensure proper handling of occlusions, and a framebuffer object (FBO) with a depth attachment is configured to store depth information instead of color data. The rendering process is then executed in depth-only mode, where the depth buffer records the distance of each pixel from the camera. Since OpenGL utilizes a non-linear depth representation, the extracted depth values are converted to a linear scale based on the camera’s near and far clipping planes. Subsequently, the depth map is normalized to a [0,1] range to facilitate visualization and further processing. The final depth map can then be stored for further applications, including monocular depth estimation, 3D reconstruction, and point cloud generation. 
+
+\subsubsection{Bridging the gap of real metric depth dataset}
+
+The previously achieved depth map is just a raw relative depth map; our goal is to recover a metric depth map. To achieve this, we define two key processes. The first is to simulate the depth capture process to resemble that of a real-world camera. The second is to establish a scale transformation from relative to metric depth.
+
+Recently, LE et al.\cite{le2024graphics} introduced a method for simulating physical camera within OpenGL’s virtual camera framework, enabling the generation of RGB images that closely resemble those captured by real-world devices, such as smartphones. The author's core idea is to align the 3D-to-2D projection models of computer graphics and computer vision. Theoretically, in computer vision, the camera mathematical model is $M_{cv}=K[R|t]$, where $K$ and $[R|t]$ are the camera intrinsic and extrinsic matrices. Meanwhile, the camera mathematical model of computer graphics is formulated as $M_{cg}=M_{vp}M_{proj}M_{v}M_{m}$, where $M_m$ is the model matrix, $M_v$ is the view matrix, $M_{proj}$ is the projection matrix and $M_{vp}$ is the viewport matrix. By constraining the OpenGL camera model to align with the computer vision model, a consistent projection can be achieved. This alignment leads to the following formulation of the projection matrix $M_{proj}$:
+
+\begin{equation*}
+    M_{proj} = 
+    \begin{bmatrix}
+        \frac{2f_x}{w} & -\frac{2s}{w} & \frac{-2c_x+w+2x_0}{w} & 0\\
+        0 & -\frac{2f_y}{h} & \frac{-2c_y+h+2y_0}{h} & 0  \\
+        0 & 0 & -\frac{far+near}{far-near} & -\frac{2\times far \times near}{far - near} \\
+        0 & 0 & -1 & 0        
+    \end{bmatrix}
+\end{equation*}
+
+Here $(f_x, f_y)$ denote the focal lengths, $(c_x, c_y)$ represent the optical center, and $s$ is the skew factor of the real camera. $(w,h)$ are the width and height of the image, $(x_0, y_0)$ specify the lower-left coordinate of the viewport, and $(near, far)$ define the near and far clipping planes of the computer graphics camera frustum. 
+
+We obtain our camera intrinsic parameters from NYUv2, which has the $(f_x, f_y) = (518,519)$ and $(c_x, c_y)=(325,253)$, all in pixels unit. By constructing the projection matrix based on these parameters, we can render RGB images and depth maps that closely resemble those captured by a real camera. 
+
+At this stage, the depth remains relative. To convert it into metric depth, each scene is associated with a scale unit—a factor that defines the correspondence between a unit in model space and a real-world measurement in millimeters. This scale is manually assigned; for example, in the SceneNet dataset, a scale of 1000 indicates that one unit in model space corresponds to one meter in the real world.
+
+% Building upon this approach, we incorporated their intrinsic camera matrix into the OpenGL projection matrix to generate online views, facilitating the creation of a photorealistic synthetic dataset for depth estimation.
+
+\subsubsection{Segmentation Map}
+
+In addition to depth information, semantic segmentation also plays a crucial role in our project, serving as an essential component for joint learning between depth estimation and semantic understanding. Within our data generation pipeline, we have established a method for creating ground truth for semantic segmentation tasks. Specifically, we obtained 13 standard classes from the NYUv2 dataset and used as the reference labels for our custom dataset. To assign these labels, each object within the 3D scenes is manually annotated based on label classes with the support of Blender software, ensuring accurate correspondence between objects and their semantic categories.
+
+To make the annotation process easier and keep labels consistent across scenes, we define label mappings in each scene’s YAML configuration file under the object\_labels section. This mapping links object names (as defined in the 3D model) to their corresponding semantic class labels, which are later used during rendering to generate segmentation maps.
+
+We provide two versions of the segmentation maps: a colored map for visualization purposes as in Figure~\ref{fig:example-segment} and a grayscale map. For the colored segmentation map, we implement a custom rendering function that maps each object name to its assigned label and the corresponding predefined color. This color information is then used to update the color buffer within the OpenGL context, which is subsequently passed to the shader for rendering. Through this approach, the colored segmentation map offers an intuitive way to visually distinguish between different object categories in the scene, making it easier to verify annotation quality and dataset consistency.
+
+To generate the grayscale segmentation map, we perform an additional post-processing step. Specifically, we apply a color masking technique on the colored map to identify regions corresponding to each semantic class. Each masked region is then assigned a unique pixel value based on its label ID, resulting in a single-channel grayscale image where each pixel value represents a specific semantic category. This grayscale map serves as the standard ground truth format for model training, following the conventions commonly adopted by major benchmark datasets. By providing both colored and grayscale segmentation maps, we ensure flexibility for both qualitative visualization and efficient quantitative evaluation during the training and testing phases.
+
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[b]{0.3\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{proposed-method/images/example-rgb.jpg}
+        \caption{RGB Image}
+        \label{fig:example-rgb}
+    \end{subfigure}
+    \hspace{0.02\linewidth}
+    \begin{subfigure}[b]{0.3\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{proposed-method/images/example-depth.jpg}
+        \caption{Depth Map}
+        \label{fig:example-depth}
+    \end{subfigure}
+    \hspace{0.02\linewidth}
+    \begin{subfigure}[b]{0.3\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{proposed-method/images/example-segment.jpg}
+        \caption{Segmentation Mask}
+        \label{fig:example-segment}
+    \end{subfigure}
+
+    \caption{Examples from our dataset.}
+    \label{fig:example-our-dataset}
+\end{figure}
+
+\subsection{Data Augmentation}
+
+To enhance the diversity and realism of the generated dataset, we design a flexible data augmentation pipeline utilizing PyOpenGL. Several configurable options are introduced, targeting both object-level and camera-level variations to simulate more complex and diverse real-world scenes.
+
+At the object level, we introduce several configurable strategies to enhance variability across scenes. One option is to randomize the spatial location of each GSO object within the scene, allowing for a wider variety of layout configurations. Another is to enable object rotation, where each object can rotate freely up to 360 degrees along all three axes to simulate diverse real-world orientations. In addition, object scaling addresses the inherent size inconsistencies across 3D models by rescaling objects proportionally, ensuring visual consistency and realism within the generated scenes.
+
+Furthermore, object texture augmentation is employed as an effective and efficient method for increasing data diversity. By applying randomized textures from public datasets or online sources, we can significantly increase visual variability while maintaining the structural integrity of objects. Unlike traditional augmentation methods such as CutMix, rotation, or blending, which may distort object shapes or compromise semantic meaning, texture augmentation enhances generalization while preserving realism and scene coherence. Figure~\ref{fig:texture-augmentation-pipeline} illustrates the use of randomized textures from the NYUv2 dataset to augment our data, as part of the experimental setup described in Section 7.1.
+
+An important enhancement to our data generation strategy is the randomization of camera positions. Compared to prior works, our approach offers a simpler yet highly effective solution for capturing diverse scene views.
+
+In SceneNet\cite{mccormac2017scenenet}, camera trajectories are generated by simulating the physical motion of two bodies representing the camera and the look-at point, using random forces and drag to create smooth trajectories biased towards the scene center. In contrast, Hypersim\cite{roberts2021hypersim} employs a view saliency heuristic based on triangle density and pixel occupancy, where random walks are biased toward visually salient views with minimal empty space. While both methods effectively increase dataset richness, they require either complex physical simulation models (SceneNet) or handcrafted saliency metrics and additional validation steps (Hypersim).
+
+In our method, we define a bounding box for each scene and randomize both the camera’s position and viewing direction directly within this space, without relying on predefined paths, physical simulation, or saliency models. This straightforward random sampling enables the camera to capture a wide variety of perspectives across the scene, substantially improving diversity. Inevitably, some randomized viewpoints may point towards empty or irrelevant areas; however, we address this through a post-processing step that identifies and discards invalid images, repeating the randomization process until a sufficient number of quality images are collected. By avoiding the need for extra simulation or saliency modeling, our approach maintains simplicity and efficiency while still achieving the desired coverage and variability essential for robust model training.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{proposed-method/images/texture-augmentation-pipeline.png}
+    \caption{Texture Augmentation pipeline}
+    \label{fig:texture-augmentation-pipeline}
+\end{figure}

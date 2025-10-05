@@ -1,0 +1,248 @@
+\documentclass[a4paper]{report}
+\usepackage[fontsize=13pt]{scrextend}
+\usepackage[style=ieee,sorting=none]{biblatex} %Imports biblatex package
+\AtEveryBibitem{%
+  \clearfield{issn} % Remove issn
+  \clearfield{doi} % Remove doi
+
+  \ifentrytype{online}{}{% Remove url except for @online
+    \clearfield{url}
+  }
+}
+\addbibresource{refs.bib}
+\usepackage{longtable}
+\usepackage{amsmath}
+%new packages added
+\usepackage{csquotes}
+\usepackage{indentfirst}
+\usepackage{ragged2e}
+\usepackage{blindtext}
+\usepackage{titlesec}
+\usepackage{a4wide,amssymb,epsfig,latexsym,multicol,array,hhline,fancyhdr}
+% \usepackage{vntex}
+\usepackage[english]{babel}
+\usepackage{mathptmx}[ptm]
+\usepackage[normalem]{ulem}
+\usepackage{lastpage}
+\usepackage[lined,boxed,commentsnumbered]{algorithm2e}
+\usepackage{enumerate}
+\usepackage{color}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}							% Standard graphics package
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{caption}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+\usepackage{rotating}
+\usepackage{graphics}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{epsfig}
+\usepackage{tikz}
+\usepackage{subcaption}
+\usepackage{longfbox}
+\usepackage{float}
+\usepackage{pdfpages}
+\usetikzlibrary{arrows,backgrounds,calc}
+\usepackage{hyperref}
+\hypersetup{urlcolor=blue,linkcolor=black,citecolor=black,colorlinks=true} 
+\usepackage{comment}
+\usepackage{tocloft}
+\usepackage{appendix}
+\usepackage{enumitem,kantlipsum}
+\usepackage{pdfpages}
+\RestyleAlgo{ruled}
+
+\SetKwComment{Comment}{/* }{ */}
+
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+
+\renewcommand{\cftfigpresnum}{\figurename~}
+\renewcommand{\cftfignumwidth}{5em}
+
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\newtheorem{theorem}{{\bf Theorem}}
+\newtheorem{property}{{\bf Property}}
+\newtheorem{proposition}{{\bf Proposition}}
+\newtheorem{corollary}[proposition]{{\bf Corollary}}
+\newtheorem{lemma}[proposition]{{\bf Lemma}}
+
+%%%Setting document
+\renewcommand{\baselinestretch}{1.5} 
+
+\def\thesislayout{	% A4: 210 × 297
+	\newgeometry{
+		a4paper,
+		total={210mm,297mm},  % fix over page
+		left=30mm, % original 35
+		top=25mm,
+            bottom=20mm, % original 30
+            right=20mm % original 30
+	}
+}
+\def\thesisheadlayout{	% A4: 210 × 297
+	\geometry{
+		a4paper,
+		total={210mm,297mm},  % fix over page
+		left=40mm,
+		top=30mm,
+            bottom=30mm,
+            right=30mm
+	}
+}
+\AtBeginDocument{\renewcommand*\contentsname{Contents}}
+\AtBeginDocument{\renewcommand*\refname{References}}
+
+\thesisheadlayout
+\setlength{\headheight}{40pt}
+\fancyfoot{} % clear all footer fields
+% \fancyfoot[L]{\scriptsize  Specialized Project Report (CO3335) - Semester-231 2023 - 2024}
+\fancyfoot[R]{\scriptsize Page {\thepage}/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+% \setlength\parindent{0pt}
+%%%
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{3}
+\makeatletter
+\newcounter {subsubsubsection}[subsubsection]
+\renewcommand\thesubsubsubsection{\thesubsubsection .\@alph\c@subsubsubsection}
+\newcommand\subsubsubsection{\@startsection{subsubsubsection}{4}{\z@}%
+                                     {-3.25ex\@plus -1ex \@minus -.2ex}%
+                                     {1.5ex \@plus .2ex}%
+                                     {\normalfont\normalsize\bfseries}}
+\newcommand*\l@subsubsubsection{\@dottedtocline{3}{10.0em}{4.1em}}
+\newcommand*{\subsubsubsectionmark}[1]{}
+\newcommand\tab[1][1cm]{\hspace*{#1}}
+\newcommand\blank[1]{\rule[-.2ex]{#1}{.4pt}}
+\makeatother
+% \input{utils/utils.tex}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{5pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+
+\titleformat{\chapter}[display]
+{\normalfont\huge\bfseries}{\chaptertitlename{} \thechapter}{15pt}{\Huge}
+
+\begin{document}
+
+\begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[line width = 4pt] ($(current page.north west) + (30mm,-0.5in)$) rectangle ($(current page.south east) + (-20mm,0.5in)$);
+  \draw[line width=1.5pt]
+    ($ (current page.north west) + (30mm+0.05in,-0.55in) $)
+    rectangle
+    ($ (current page.south east) + (-20mm-0.05in,0.55in) $);
+\end{tikzpicture}
+\vspace{-3.cm}
+\begin{center}
+\textbf{\fontsize{14pt}{0pt}\selectfont VIETNAM NATIONAL UNIVERSITY, HO CHI MINH CITY} \\
+\textbf{\fontsize{14pt}{0pt}\selectfont HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY} \\
+\textbf{\fontsize{14pt}{0pt}\selectfont FACULTY OF COMPUTER SCIENCE AND ENGINEERING}
+\end{center}
+
+\vspace{0.3cm}
+
+\begin{figure}[h!]
+\begin{center}
+\includegraphics[width=8cm]{image/hcmut.png}
+\end{center}
+\end{figure}
+\vspace{-1.5cm}
+\begin{center}
+    \fontsize{15pt}{18pt}\selectfont
+    \textbf{REPORT}
+    
+    \textbf{CAPSTONE PROJECT}
+
+    % \textbf{SEMESTER 241 ACADEMIC YEAR 2023-2024}
+\end{center}
+
+% Title
+\centering
+\rule[0.1cm]{\linewidth}{0.3mm} 
+\fontsize{15pt}{18pt}\selectfont
+\textbf{\MakeUppercase{A Joint-learning technique for monocular depth estimation, object detection, and semantic segmentation}}    
+
+% \rule{\linewidth}{0.2mm} \\[0.1cm]
+\rule[0.1cm]{\linewidth}{0.3mm} 
+
+\begin{center}
+    \textbf{Major: COMPUTER SCIENCE}
+\end{center}
+
+% \vspace{0.01cm}
+
+\begin{center}
+\begin{tabular}[H]{r l l}
+     \textbf{THESIS COMMITTEE} &:  Computer Science - CLC 2\\
+     \textbf{REVIEWER} & : Dr. Nguyen Duc Dung\\
+     \multicolumn{2}{c}{\textbf{\large ————o0o———–}}\\
+     \textbf{SUPERVISOR(s)} & : Dr. Le Thanh Sach\\
+     \textbf{STUDENT 1} &:  Le Trong Duc - 2152523\\
+     \textbf{STUDENT 2} &:  Mai Ton Dang Khanh - 2152122\\
+     \textbf{STUDENT 3} &:  Cao Chanh Tri - 2153917\\
+   
+\end{tabular}    
+\end{center}
+\vspace{0.5cm}
+\begin{center}
+{\fontsize{12pt}{0pt} HO CHI MINH CITY, May 2025}
+\end{center}
+\end{titlepage}
+
+% \thesislayout
+
+%\thispagestyle{empty}
+\renewcommand{\figurename}{\textbf{Figure}}
+\renewcommand{\tablename}{\textbf{Table}}
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\pagenumbering{roman}
+
+% \include{instructor-signature/main}
+\includepdf[pages=-]{myfile.pdf}
+
+\setcounter{page}{1}
+\include{authencity-declaration/main}
+\include{acknowledgement/main}
+
+\include{abstract/main.tex}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+\newpage
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\thesislayout
+
+% \include{acknowledgement/main}
+% \include{authencity-declaration/main}
+\include{introduction/main}
+\include{theoretical-background/main}
+\include{related-work/main}
+\include{proposed-method/main}
+\include{dataset-metric/main}
+\include{experiments/main}
+\include{conclusion/main}
+
+% \nocite{*}
+\addcontentsline{toc}{chapter}{References}
+\printbibliography[title=References]
+\appendix \label{appendix A}
+\include{appendix/main}
+\i
+\end{document}
+

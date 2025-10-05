@@ -1,0 +1,91 @@
+\section{Comparison with Start-of-The-Art Methods on NYU Depth-v2 Dataset}
+
+
+
+
+\subsection{Quantitative results}
+
+% \begin{table}[H]
+%     \centering
+%     \begin{tabular}{lcccccc}
+%         \toprule
+%         \textbf{Model}                      & $\boldsymbol{\delta_1 \uparrow}$ & $\boldsymbol{\delta_2 \uparrow}$ & $\boldsymbol{\delta_3 \uparrow}$ & \textbf{AbsRel $\downarrow$} & \textbf{RMSE $\downarrow$} & \textbf{log10 $\downarrow$}\\
+%         \midrule
+%         Adabins \cite{bhat2021adabins} & 0.903 & 0.984 & 0.997 & 0.103 & 0.364 & 0.044 \\
+%         DPT  \cite{ranftl2021vision} & 0.904  & 0.988  & 0.998  & 0.110  & 0.357 & 0.045  \\
+%         Localbins \cite{bhat2022localbins} & 0.907 & 0.987 & 0.998 & 0.099 & 0.357 & 0.042 \\
+%         NeWCRFs  \cite{yuan2022neural} & 0.922  & 0.992  & 0.998 & 0.095  & 0.334  & 0.041  \\ 
+%         Metric3D  \cite{yin2023metric3d} & 0.944  & 0.986  & 0.995  & 0.083  & 0.310  & 0.035  \\
+%         AiT  \cite{ning2023all} & 0.954  & 0.994  & 0.999  & 0.076  & 0.275  & 0.033  \\
+%         VPD  \cite{zhao2023unleashing} & 0.964  & 0.995  & 0.999  & 0.069  & 0.254  & 0.030  \\
+%         ZoeDepth* \cite{bhat2023zoedepth} & 0.946 & 0.994 & 0.999 & 0.081 & 0.293 & 0.035 \\
+%         Depth Anything \cite{yang2024depth} & \textbf{0.983} & \textbf{0.998} & \textbf{1.000} & \textbf{0.056} & \textbf{0.206} & \textbf{0.032}\\
+%         \midrule
+%         \textbf{DS$^2$Net (MiDaS)}& 0.953 & 0.995 & 0.999 & 0.076 & 0.275 & 0.033\\
+%         \textbf{DS$^2$Net (DINOv2)}& \underline{0.982} & \textbf{0.998} & \textbf{1.000} & \underline{0.059} & \underline{0.220} & \underline{0.026}\\
+%         \bottomrule
+%     \end{tabular}
+%     \caption{Performance comparison on the \textbf{NYU-v2} benchmark. *: Reproduced by us}
+%     \label{table:nyu-benchmark-results}
+% \end{table}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lcccccc}
+        \toprule
+        \textbf{Model}                      & $\boldsymbol{\delta_1 \uparrow}$ & $\boldsymbol{\delta_2 \uparrow}$ & $\boldsymbol{\delta_3 \uparrow}$ & \textbf{AbsRel $\downarrow$} & \textbf{RMSE $\downarrow$} & \textbf{log10 $\downarrow$}\\
+        \midrule
+        Adabins \cite{bhat2021adabins} & 0.903 & 0.984 & 0.997 & 0.103 & 0.364 & 0.044 \\
+        DPT  \cite{ranftl2021vision} & 0.904  & 0.988  & 0.998  & 0.110  & 0.357 & 0.045  \\
+        Localbins \cite{bhat2022localbins} & 0.907 & 0.987 & 0.998 & 0.099 & 0.357 & 0.042 \\
+        NeWCRFs  \cite{yuan2022neural} & 0.922  & 0.992  & 0.998 & 0.095  & 0.334  & 0.041  \\ 
+        Metric3D  \cite{yin2023metric3d} & 0.944  & 0.986  & 0.995  & 0.083  & 0.310  & 0.035  \\
+        AiT  \cite{ning2023all} & 0.954  & 0.994  & \textit{0.999}  & 0.076  & 0.275  & 0.033  \\
+        VPD  \cite{zhao2023unleashing} & \textit{0.964}  & \textit{0.995}  & \textit{0.999}  & \textit{0.069}  & \textit{0.254}  & \textit{0.030}\\
+        ZoeDepth \cite{bhat2023zoedepth} & 0.954 & \textit{0.995} & \textit{0.999} & 0.075 & 0.270 & 0.032\\
+        Depth Anything \cite{yang2024depth} & \textbf{0.984} & \textbf{0.998} & \textbf{1.000} & \textbf{0.056} & \textbf{0.206} & \textbf{0.024}\\
+        \midrule
+        \textbf{DS$^2$Net (MiDaS)}& 0.953 & \textit{0.995} & \textit{0.999} & 0.076 & 0.275 & 0.033\\
+        \textbf{DS$^2$Net (DINOv2)}& \underline{0.982} & \textbf{0.998} & \textbf{1.000} & \underline{0.059} & \underline{0.220} & \underline{0.026}\\
+        \bottomrule
+    \end{tabular}
+    \caption{Performance comparison on the \textbf{NYUDepth-v2} benchmark. We highlight the \textbf{best}, \underline{second best}, and \textit{third best} results.}
+    \label{table:nyu-benchmark-results}
+\end{table}
+
+Table \ref{table:nyu-benchmark-results} presents a comparison between our proposed DS$^2$Net and existing metric monocular MDE methods, including Adabins \cite{bhat2021adabins}, DPT \cite{ranftl2021vision}, Localbins \cite{bhat2022localbins}, NeWCRFs \cite{yuan2022neural}, Metric3D \cite{yin2023metric3d}, ZoeDepth \cite{bhat2023zoedepth}, and Depth Anything (metric version) \cite{yang2024depth}. Remarkably, our model achieves performance comparable to the SOTA method Depth Anything \cite{yang2024depth}, despite being finetuned on significantly less data (78K images vs. 63M images). Specifically, DS$^2$Net attains threshold accuracy $\delta_1$ of 0.982 compared to 0.984 for Depth Anything \cite{yang2024depth}, and AbsRel of 0.059 versus 0.056.
+
+When compared to ZoeDepth \cite{bhat2023zoedepth}, which also employs the MiDaS \cite{birkl2023midas} backbone, DS$^2$Net delivers comparable performance, with a $\delta_1$ of 0.953 vs. 0.954 and an AbsRel of 0.076 vs. 0.075. Additionally, DS$^2$Net (MiDaS) outperforms several strong baselines, including NeWCRFs \cite{yuan2022neural}, Localbins \cite{bhat2022localbins}, and DPT \cite{ranftl2021vision}.
+
+\subsection{Qualitative results}
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.75\linewidth]{experiments/images/nyu-quali-midas.png}
+%     \caption[Qualitative result of DS$^2$Net (MiDaS) on NYUDepth-v2]{\textbf{Qualitative result of DS$^2$Net (MiDaS) on NYUDepth-v2}. The brighter color denotes the closer distance}
+%     \label{fig:nyu-zoe-qualitative}
+% \end{figure}
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.75\linewidth]{experiments/images/nyu-quali-dino.png}
+%     \caption[Qualitative result of DS$^2$Net (DINOv2) on NYUDepth-v2]{\textbf{Qualitative result of DS$^2$Net (DINOv2) on NYUDepth-v2.} The brighter color denotes the closer distance}
+%     \label{fig:nyu-da-qualitative}
+% \end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{experiments/images/nyu-quali-depth-midas.png}
+    \caption[Depth Qualitative result of DS$^2$Net (MiDaS) on NYUDepth-v2]{\textbf{Qualitative result of DS$^2$Net (MiDaS) on NYUDepth-v2}. The brighter color denotes the closer distance on the depth map.}
+    \label{fig:nyu-zoe-qualitative}
+\end{figure}
+
+To qualitatively assess the performance of our proposed DS$^2$Net, we compare it with ZoeDepth \cite{bhat2023zoedepth} and DepthAnything \cite{yang2024depth}. Both the MiDaS and DINOv2 variants of DS$^2$Net produce smooth and coherent depth maps. The network effectively retains high-level scene geometry—furniture, tables, and chairs are generally well-shaped and maintain their structural integrity. In Figure~\ref{fig:nyu-zoe-qualitative}, the MiDaS version appears visually more precise in capturing finer details compared to the DINOv2 version shown in Figure~\ref{fig:nyu-da-qualitative}, which tends to oversmooth these details. The error maps indicate that DS$^2$Net typically struggles in distant or corner regions.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{experiments/images/nyu-quali-depth-dino.png}
+    \caption[Depth Qualitative result of DS$^2$Net (DINOv2) on NYUDepth-v2]{\textbf{Qualitative result of DS$^2$Net (DINOv2) on NYUDepth-v2.} The brighter color denotes the closer distance on the depth map.}
+    \label{fig:nyu-da-qualitative}
+\end{figure}
+

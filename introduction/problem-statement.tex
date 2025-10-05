@@ -1,0 +1,7 @@
+\section{Problem Statement}
+
+Monocular depth estimation and semantic segmentation are two fundamental tasks in computer vision, each playing a key role in applications such as 3D scene reconstruction, autonomous navigation, and object understanding. While both tasks benefit from similar visual cues, many existing approaches treat them separately using task-specific models. This limits the potential of shared representations and increases computational cost.
+
+Moreover, the effectiveness of deep learning models for these tasks heavily depends on the quality of training data. Acquiring dense, accurate ground-truth depth maps is challenging due to the high cost of depth sensors and the inherent sparsity of real-world data. Similarly, segmentation masks are often manually annotated and prone to pixel-level errors, especially around ambiguous or translucent object boundaries. These limitations hinder the development of robust joint learning systems.
+
+This thesis addresses these challenges by proposing a custom dataset generation framework based on OpenGL, capable of producing high-quality RGB images, dense depth maps, and accurate segmentation masks. Additionally, we explore how existing single-task depth estimation models can be extended and adapted for joint learning with segmentation. Our goal is to evaluate whether integrating segmentation-related techniques improves overall accuracy and enables more efficient multitask learning.

@@ -1,0 +1,182 @@
+\section{Segmentation}
+
+Image segmentation is a fundamental task in computer vision that involves dividing an image into distinct and meaningful regions or segments. The goal of image segmentation is to simplify and represent an image in a more understandable and analyzable manner, by separating different objects, regions, or structures within the image. It forms the basis for sophisticated analysis and interpretation of visual data in various AI-driven applications. Segmentation serves as the foundation for higher-level processes and decision-making tasks, including object recognition, scene understanding, medical imaging, robotics, and more.
+
+Image segmentation modes are divided into three categories based on the amount and type of information that should be extracted from the image: Instance, semantic, and panoptic.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\linewidth]{theoretical-background/images/segmentation.jpg}
+    \caption{Illustration of Semantic, Instance, and Panoptic Segmentation}
+    \label{fig:segmentation}
+\end{figure}
+
+% \subsubsection{Semantic Segmentation}
+
+% Semantic segmentation is a pixel-level classification task where each pixel in an image is assigned to a predefined object class, without distinguishing between different instances of the same class. Semantic segmentation primarily targets projects requiring scene understanding, object classification, and image annotation. This includes tasks such as scene parsing, semantic image labeling, and image classification based on semantic content.
+
+% As illustrated in Figure~\ref{fig:segmentation}, in semantic segmentation, all vehicles are uniformly labeled as the same class without distinguishing between individual objects. The background components such as roads, grass, trees, and mountains are also semantically segmented, providing a comprehensive pixel-wise categorization of the entire scene.
+
+% The main limitation of semantic segmentation is that it cannot distinguish between different instances of the same object class, making it less suitable for tasks requiring instance-level analysis.
+
+% Semantic segmentation plays a crucial role in applications that require a holistic understanding of scenes, such as autonomous driving (for road and lane marking detection), medical imaging (for organ or tumor delineation), and remote sensing. Notable deep learning architectures for this task include Fully Convolutional Networks (FCNs), U-Net, and the DeepLab series.
+
+% \subsubsection{Instance Segmentation}
+
+% Instance segmentation is an advanced image analysis technique that combines elements of object detection and semantic segmentation to identify and delineate individual object instances within an image at a detailed pixel level. Unlike semantic segmentation, which classifies each pixel into broad categories, instance segmentation provides a more granular understanding by differentiating between individual objects and assigning a unique label to each object instance. 
+
+% Instance segmentation is tailored for projects demanding precise object delineation and instance-level analysis. This encompasses tasks such as object detection, instance counting, object tracking, and semantic instance segmentation where objects of the same class are distinguished at the instance level.
+
+% As shown in Figure~\ref{fig:segmentation}, instance segmentation identifies and separates each vehicle as a distinct object, despite all belonging to the same general class. In contrast to semantic segmentation, background elements like roads, buildings, and the sky are not labeled and are typically treated as background or ignored.
+
+% Instance segmentation may struggle with accurately segmenting objects that are occluded or overlapping, and its computational complexity is generally higher compared to semantic segmentation.
+
+% Instance segmentation is essential in applications where recognizing and manipulating individual objects is necessary, such as autonomous navigation, robotic grasping, and video-based surveillance. Leading approaches to instance segmentation include two-stage models like Mask R-CNN, which first detect bounding boxes and then predict segmentation masks.
+
+% \subsubsection{Panoptic Segmentation}
+
+% Panoptic segmentation unifies the goals of semantic and instance segmentation by labeling each pixel with both a class and an instance identifier. It delivers a complete and consistent scene understanding by simultaneously segmenting countable objects (things) as individual instances and uncountable background regions (stuff) as semantic classes.
+
+% Panoptic segmentation is designed for projects that require holistic scene understanding, simultaneous object detection, and semantic analysis. It addresses the shortcomings of semantic segmentation and instance segmentation by providing a coherent interpretation of both objects and background regions within an image.
+
+% As depicted in Figure~\ref{fig:segmentation}, panoptic segmentation not only distinguishes between different vehicles (instances) but also retains the semantic labeling of background elements like grass, roads, and trees, thereby offering the most comprehensive pixel-wise annotation.
+
+% The main limitation of panoptic segmentation is that it requires extensive and meticulous labeling efforts for both object instances and background classes, making dataset creation costly and labor-intensive. Moreover, maintaining consistent instance and stuff separation across complex scenes can be challenging.
+
+% Panoptic segmentation is widely used in autonomous driving, robotic perception, and urban scene understanding where a complete environmental model is necessary. Common architectures supporting panoptic segmentation include Panoptic FPN, Panoptic-DeepLab, and Panoptic Segmentation Modules (PSM).
+
+\subsection{Semantic Segmentation}
+
+Semantic segmentation is a pixel-level classification task where each pixel in an image \( I \in \mathbb{R}^{H \times W \times 3} \) is assigned a label from a predefined set of classes \( \mathcal{C} = \{1, \dots, C\} \). The objective is to learn a mapping:
+\begin{equation}
+f_\theta : I \rightarrow Y, \quad Y \in \mathcal{C}^{H \times W}
+\end{equation}
+where \( f_\theta \) is a deep network with parameters \( \theta \), and \( Y \) is the predicted class map.
+
+As shown in Figure~\ref{fig:segmentation}, all instances of the same object class (e.g., cars) share the same label, and background regions (e.g., road, trees) are also classified.
+
+Semantic segmentation is suitable for tasks requiring scene understanding, such as autonomous driving and medical imaging, but cannot differentiate between individual instances of the same class. Our problem will mainly focus on addressing the issue of semantic segmentation.
+
+\subsection{Instance Segmentation}
+
+Instance segmentation combines semantic segmentation and object detection to differentiate individual object instances. Each pixel is assigned a tuple \( (c, k) \), where \( c \in \mathcal{C} \) is the class label and \( k \in \mathbb{N} \) is the instance ID. The model outputs a set of binary masks:
+
+\begin{equation}
+\{(M_k, c_k)\}_{k=1}^K, \quad M_k \in \{0,1\}^{H \times W}
+\end{equation}
+
+
+where \( M_k \) is the mask for the \( k \)-th object. As illustrated in Figure~\ref{fig:segmentation}, each vehicle is individually segmented even if they belong to the same class.
+
+Typical models, e.g. Mask R-CNN \cite{he2017mask}, optimize the following combined loss:
+
+\begin{equation}
+\mathcal{L} = \mathcal{L}_{\text{cls}} + \mathcal{L}_{\text{bbox}} + \mathcal{L}_{\text{mask}}
+\end{equation}
+
+
+Instance segmentation is used in tasks requiring object-level understanding such as counting, tracking, and robotic manipulation. However, it is more computationally intensive and can struggle with occluded objects.
+
+\subsection{Panoptic Segmentation}
+
+Panoptic segmentation unifies semantic and instance segmentation by assigning each pixel a pair \( (c, k) \), where \( c \in \mathcal{C} \) is the class and \( k \in \mathbb{N} \cup \{\text{None}\} \) indicates the instance ID (or None for "stuff" regions). For each pixel \( (i,j) \):
+\begin{equation}
+P_{ij} = (c_{ij}, k_{ij})
+\end{equation}
+
+
+As shown in Figure~\ref{fig:segmentation}, panoptic segmentation simultaneously segments background regions (e.g., road, grass) and distinguishes between individual object instances (e.g., vehicles).
+
+The standard evaluation metric is the Panoptic Quality (PQ):
+\begin{equation}
+\text{PQ} = \frac{\sum_{(p, g) \in TP} \text{IoU}(p, g)}{|TP| + \frac{1}{2}|FP| + \frac{1}{2}|FN|}
+\end{equation}
+
+
+where \( TP \), \( FP \), and \( FN \) are the true positives, false positives, and false negatives, respectively.
+
+Panoptic segmentation is ideal for applications requiring a complete scene-level understanding, such as autonomous driving and urban analytics. However, it demands complex annotations and careful separation of instances and background elements.
+
+\subsection{Popular Loss Functions}
+
+% \subsubsection{Cross-Entropy Loss}
+% Cross-Entropy Loss is the most commonly used loss function for semantic segmentation, where the task involves classifying each pixel into one of several predefined categories. It measures the dissimilarity between the predicted probability distribution and the ground truth class distribution for each pixel.
+
+% For a multi-class segmentation problem, the cross-entropy loss is defined as:
+
+
+% Cross-entropy is effective for balanced datasets, but its performance can degrade when classes are highly imbalanced — for example, in scenes where the background occupies the majority of pixels.
+
+
+% \subsubsection{Dice Loss}
+% Dice Loss is based on the Dice Similarity Coefficient (DSC), a measure originally used in medical imaging to evaluate the overlap between two binary segmentations. It is particularly useful in scenarios with high class imbalance, as it directly optimizes for the overlap between predicted and ground-truth masks.
+
+% The Dice loss is defined as:
+
+
+
+% Dice Loss is highly effective when the goal is to segment small or thin structures, which may be overwhelmed by background pixels in standard pixel-wise loss functions. It encourages the model to maximize the spatial overlap between prediction and ground truth.
+
+
+% \subsubsection{Combined Loss}
+
+% Combo loss được định nghĩa giống như 1 trung bình trọng số của Dice loss và là 1 biến thể từ Cross entropy. Nó cố gắng tận dụng sự linh hoạt của Dice loss và cùng lúc sử dụng cả Cross Entropy để làm mượt đường cong biến thiên.
+
+% \subsubsection{Intersection-over-Union (IoU) Loss}
+% IoU Loss directly optimizes the Intersection-over-Union metric, which evaluates the ratio of the intersection to the union of the predicted and ground truth masks. This loss is well-suited for applications requiring object-level segmentation accuracy.
+
+% The IoU loss is formulated as:
+
+
+% Similar to Dice Loss, IoU Loss is differentiable and effective for handling imbalanced class distributions. It penalizes false positives and false negatives more severely, making it particularly useful for applications such as instance segmentation or object counting, where precise object boundaries are important.
+
+\subsubsection{Cross-Entropy Loss}
+Cross-Entropy Loss is the most commonly used loss function for semantic segmentation, where the task involves classifying each pixel into one of several predefined categories. It measures the dissimilarity between the predicted probability distribution and the ground truth class distribution for each pixel.
+
+For a multi-class segmentation problem, the cross-entropy loss is defined as:
+
+\begin{equation}
+\mathcal{L}_{\text{CE}} = - \sum_{i=1}^{H} \sum_{j=1}^{W} \sum_{c=1}^{C} y_{ij}^{(c)} \log \hat{y}_{ij}^{(c)}
+\end{equation}
+
+Here, \( y_{ij}^{(c)} \in \{0,1\} \) is the one-hot encoded ground truth label for class \( c \) at pixel \( (i,j) \), and \( \hat{y}_{ij}^{(c)} \in [0,1] \) is the predicted probability.
+
+Cross-entropy is effective for balanced datasets, but its performance can degrade when classes are highly imbalanced — for example, in scenes where the background occupies the majority of pixels.
+
+\subsubsection{Dice Loss}
+Dice Loss is based on the Dice Similarity Coefficient (DSC), a measure originally used in medical imaging to evaluate the overlap between two binary segmentations. It is particularly useful in scenarios with high class imbalance, as it directly optimizes for the overlap between predicted and ground-truth masks.
+
+The Dice loss for multi-class segmentation is defined as:
+
+\begin{equation}
+\mathcal{L}_{\text{dice}} = 1 - \frac{2 \sum_{c=1}^{C} \sum_{i,j} y_{ij}^{(c)} \hat{y}_{ij}^{(c)}}
+{\sum_{c=1}^{C} \sum_{i,j} y_{ij}^{(c)} + \sum_{c=1}^{C} \sum_{i,j} \hat{y}_{ij}^{(c)} + \varepsilon}
+\end{equation}
+
+where \( \varepsilon \) is a small constant added for numerical stability.
+
+Dice Loss is highly effective when the goal is to segment small or thin structures, which may be overwhelmed by background pixels in standard pixel-wise loss functions. It encourages the model to maximize the spatial overlap between prediction and ground truth.
+
+\subsubsection{Combined Loss}
+Combo loss is defined as a weighted average of Dice loss and is considered a variant of Cross-Entropy. It aims to leverage the flexibility of Dice loss while also using Cross-Entropy to smooth the loss surface.
+
+A general formulation for the Combined Loss is as follows:
+
+\begin{equation} \label{combine-loss}
+\mathcal{L}_{\text{combo}} = \alpha \cdot \mathcal{L}_{\text{CE}} + (1 - \alpha) \cdot \mathcal{L}_{\text{dice}}
+\end{equation}
+
+Where \( \alpha \in [0,1] \) is a hyperparameter that balances the contribution of the two loss functions.
+
+\subsubsection{Deep Supervision Loss} \label{subsubsection:deep-supervision-loss}
+Deep Supervision is a training strategy where intermediate outputs from auxiliary layers in the network are supervised alongside the final output. This helps propagate gradient signals more effectively to earlier layers and accelerates convergence.
+
+The total deep supervision loss can be written as a weighted sum of \( N \) intermediate outputs \( \hat{y}^{(0)}, \hat{y}^{(1)}, \dots, \hat{y}^{(N)} \).
+
+\begin{equation}
+\mathcal{L}_{\text{deepsup}} = \sum_{n=0}^{N} \lambda_n \cdot \mathcal{L}(y, \hat{y}^{(n)})
+\end{equation}
+
+Where \( \mathcal{L} \) can be any base loss function (e.g. cross-entropy, Dice loss, or Combined loss), \( \lambda_n \) is the weight assigned to the \( n \)-th output, and \( \hat{y}^{(0)} \dots \hat{y}^{(N)} \) are auxiliary outputs from intermediate layers. 
+
+Deep supervision improves gradient flow, stabilizes training, and often leads to better generalization performance.

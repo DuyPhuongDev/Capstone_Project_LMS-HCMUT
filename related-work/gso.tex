@@ -1,0 +1,30 @@
+\section{Google Scanned Objects:
+A High-Quality Dataset of 3D Scanned Household Items}
+
+\subsection{Contributions}
+
+The Google Scanned Objects (GSO) dataset \cite{downs2022google} provides over 1,000 high-quality 3D scans of household items to support simulation-based research in computer vision and robotics. It addresses key challenges in collecting real-world 3D data by offering realistic, ready-to-use models compatible with simulators like Gazebo and Bullet. The authors also introduce a full pipeline for scanning, verifying, and publishing 3D models. GSO has been widely adopted in research and serves as a valuable resource for training deep learning systems with diverse 3D input.
+
+\subsection{Method}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.4\linewidth]{related-work/images/scanner-hardware.png}
+    \caption{Scanner hardware}
+    \label{fig:scanner-hardware}
+\end{figure}
+
+To build the GSO dataset \cite{downs2022google}, the authors designed a custom 3D scanning system tailored for efficient and accurate scanning of household objects. The hardware setup, shown in Figure~\ref{fig:scanner-hardware}, includes a lighting-controlled enclosure, a projector, two machine vision cameras, and a DSLR camera for high-quality texture capture. This system allows each object to be scanned in approximately 10 minutes, generating high-resolution 3D models. The scanning process begins with a 360° swivel image capture using reference calibration patterns, enabling precise camera calibration. Following that, over 200 structured light patterns are projected onto the object. Gray codes are used to index projector pixels in camera images, while phase patterns provide sub-pixel accuracy for locating projector lines.
+
+The overall process is illustrated in Figure~\ref{fig:scanner-pipeline}. After calculating projector coordinates, rays from multiple camera views are combined to compute accurate 3D points, which are then used to generate a depth map. This map is converted into a mesh by analyzing quad-pixel neighborhoods. A motorized turntable rotates the object, producing multiple partial meshes from different viewpoints, which are already closely aligned. These are refined further using the ICP algorithm implemented with the Ceres solver, optimizing mesh alignment efficiently. Once aligned, the mesh is simplified, initial colors are assigned, and the model is uploaded for additional post-processing. This pipeline enables fast, consistent scanning, making it suitable for large-scale dataset generation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{related-work/images/scanner-pipeline.png}
+    \caption{Scanner pipeline \cite{downs2022google}}
+    \label{fig:scanner-pipeline}
+\end{figure}
+
+\subsection{Analysis}
+
+The Google Scanned Objects (GSO) dataset \cite{downs2022google} stands out for its automation, quality, and realism. Unlike hand-made models, the 3D objects in GSO are produced through a structured-light scanning pipeline that captures detailed surface geometry and textures without manual intervention. This helps reduce the gap between simulation and real-world applications. The scanner design, which has a transparent glass platform, allows full coverage of the object, including the base, which is often missing in models captured from real environments or RGB-D sensors. The resulting meshes are smooth, accurate, and more faithful to real object silhouettes than those from traditional depth cameras. However, the dataset has a few limitations. It does not include large objects due to scanner size constraints, and the resolution is not sufficient for very small or highly detailed items. Additionally, objects with transparent or glossy surfaces may not be accurately represented due to scanning limitations. Despite these constraints, GSO remains a valuable resource for high-fidelity, simulation-ready 3D models in computer vision research.

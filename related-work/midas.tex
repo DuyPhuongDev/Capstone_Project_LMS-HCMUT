@@ -1,0 +1,37 @@
+\section{MiDaS v3.1– A Model Zoo for Robust Monocular Relative Depth Estimation}
+
+\subsection{Contributions}
+MiDaS v3.1 \cite{birkl2023midas} is a model zoo of the Dense Prediction Transformer (DPT) family, introduced in MiDaS v3.0 \cite{ranftl2021vision}. The main contribution of DPT lies in its novel architecture, which adapts the vision transformer to dense prediction tasks, offering improved feature extraction and contextual understanding. MiDaS v3.1 expands on this by releasing several vision transformer-based encoder options (e.g., BEiT, Swin, SwinV2), providing a balance between accuracy and efficiency. Building upon this foundation, our work adopts the DPT architecture with the BEiT encoder variant to improve monocular depth estimation.
+
+\subsection{Method}
+The first MiDaS work by Réné Ranftl et al. \cite{ranftl2020towards} focuses on zero-shot and cross-dataset transfer depth estimation, they introduced a method for training on multiple depth datasets with different annotations. As part of this, they also proposed the scale and shift invariant (SSI) loss, which addresses the inherent ambiguity of absolute depth in monocular estimation. The SSI loss computes an optimal scale and shift per image sample to align the predicted and ground truth depths before calculating the error \ref{midas-method}. Our work adopts this loss to supervise the relative depth estimation phase.
+
+MiDaS v3.0 \cite{ranftl2021vision} introduced the DPT architecture \ref{fig:dpt-arc}, a U-Net-like design that incorporates a vision transformer encoder and a convolutional decoder. This architecture significantly improved dense prediction (segmentation and depth prediction) performance while retaining the original MiDaS training pipeline and loss. 
+
+% may need to redraw in drawIO
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{related-work/images/DPT.png}
+    \caption{Dense Prediction Transformer (DPT) architecture overview}
+    \label{fig:dpt-arc}
+\end{figure}
+
+MiDaS v3.1 \cite{birkl2023midas} extended this approach by releasing a set of models with different Transformer encoders (e.g., BEiT, Swin, SwinV2), providing flexibility in performance and efficiency trade-offs. Our method adopts the DPT architecture with the BEiT encoder variant from MiDaS v3.1 as the backbone, leveraging its enhanced representational power while maintaining the original training strategy and loss function.
+
+This work utilizes a total of 12 datasets: ReDWeb \cite{xian2018monocular}, DIML \cite{kim2018deep}, Movies \cite{ranftl2020towards}, MegaDepth \cite{li2018megadepth}, WSVD \cite{wang2019web}, TartainAir \cite{wangtartanair}, HRWSI \cite{xian2020structure}, ApolloScape \cite{wang2019apolloscape}, BlendedMVS \cite{yao2020blendedmvs}, IRS \cite{wang2021irs}, NYUDepth v2 \cite{silberman2012indoor} and KITTI \cite{menze2015object}. Initially, the model is pretrained using a subset of 5 datasets from the above list, and then it is further trained using the full set of 12 datasets. 
+
+% \subsection{Analysis}
+% DPT lies a solid background model for later works like ZoeDepth \cite{bhat2023zoedepth} and DepthAnything \cite{yang2024depth}. Moreover, the scale and shift invariance loss also comes handy when choosing training with relative depth.
+
+% \subsection{Analysis}
+% The DPT architecture has established a solid foundation for subsequent works in monocular depth estimation, such as ZoeDepth \cite{bhat2023zoedepth} and DepthAnything \cite{yang2024depth}. The use of Vision Transformer encoders in DPT has been instrumental in improving feature representation, which these works further leverage to enhance depth estimation accuracy. Moreover, the scale- and shift-invariant (SSI) loss introduced in MiDaS proves particularly effective in training models for relative depth estimation, as it helps mitigate the ambiguity inherent in monocular depth predictions. This property of the SSI loss ensures that models generalize well across datasets with varying depth scales, contributing to the robustness seen in both the DPT architecture and its successors.
+
+\subsection{Analysis}
+The DPT architecture has laid the groundwork for subsequent models, such as ZoeDepth \cite{bhat2023zoedepth} and DepthAnything \cite{yang2024depth}, which leverage its transformer-based approach to improve depth estimation. Additionally, the scale- and shift-invariant (SSI) loss proves effective for relative depth training, enhancing model robustness across datasets.
+
+
+
+
+
+
+

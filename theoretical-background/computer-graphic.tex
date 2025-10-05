@@ -1,0 +1,148 @@
+\section{Computer Graphic}
+
+\subsection{Pinhole Camera}
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{theoretical-background/images/pinhole_camera.png}
+    \caption[Pinhole camera]{Pinhole camera (image from \cite{angel2019interactive})} 
+    \label{fig:pinhold}
+\end{figure}
+
+A pinhole camera consists of a box with a tiny hole positioned at the center of one side. The film, often referred to as the image or retinal plane, is placed on the interior side of the box opposite the pinhole. The camera is aligned along the z-axis, with the pinhole situated at the origin of the coordinate system. It is assumed that the hole is sufficiently small to allow only a single ray of light to pass through the aperture and reach the film. The film plane is positioned at a distance d from the pinhole.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{theoretical-background/images/side_view_pinhole.png}
+    \caption[Side view]{Side view \cite{angel2019interactive}} 
+    \label{fig:side_view_pinhole}
+\end{figure}
+
+Consider a point \( P = (x,y,z) \) visible to the pinhole camera. The y coordinate of the image is given by $y_p$, where $y_p = -\frac{y}{z/d}$. By performing a similar calculation from a top-down perspective, the x-coordinate of the image is found to be $x_p = -\frac{x}{z/d}$.
+
+The projection of the point \( P = (x,y,z) \) onto the film plane is denoted as \( P' = (x',y',-d) \). Ideally, the color on the film plane at this point will be the color of the point \( P = (x,y,z) \).
+
+Here, we can define a coordinate system \([x\ y\ z]\) centered at the pinhole \( O \) such that the axis \( z \) is perpendicular to the image plane and points outward it. This coordinate system is often known as the camera reference system or camera coordinate system. The line defined by axis z is also called the optical axis of the camera system.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{theoretical-background/images/angle_view.png}
+    \caption[Angle view]{Angle view \cite{angel2019interactive}} 
+    \label{fig:angle_view_pinhole}
+\end{figure}
+
+The field, or angle of the camera is the angle made by the largest object that the camera can image on its film plane. If h is the height of the camera, the angle of view $\theta$ is $\theta = 2 \tan^{-1} \left( \frac{h}{2d} \right)$.
+
+An ideal pinhole camera features an infinite depth of field, meaning every point within its field of view appears in focus. Each point in the field of view is projected onto a corresponding point on the back of the camera. However, the pinhole camera has two main drawbacks. First, due to the extremely small size of the pinhole, it allows only a single ray of light from each point source to enter, resulting in very limited light intake. Second, the camera’s angle of view is fixed and cannot be adjusted.
+
+Answering the first drawback, as the size of the aperture increases, more light rays can pass through the barrier. While this allows for greater light intake, it also means that each point on the film can be influenced by light rays originating from multiple points in 3D space, leading to a blurred image. Although it may seem ideal to minimize the aperture size to improve sharpness, a smaller aperture also reduces the amount of light entering the camera, producing sharper but dimmer images.
+
+\subsection{Space types}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale = 0.5]{theoretical-background/images/space_types.png}
+    \caption{Different spaces in computer graphic} 
+    \label{fig:space_types}
+\end{figure}
+
+In computer graphics, space types refer to different coordinate systems or spaces used to represent, manipulate, and transform objects in a 3D scene. These spaces help organize the pipeline from defining a 3D model to rendering it as a 2D image on the screen. Below are the primary space types in computer graphics:
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Object Space (Model Space)}
+
+    Object space refers to the local coordinate system associated with a specific object, representing the object’s position and orientation before any transformations are applied. For instance, when a cube is created in modeling software such as Blender, its origin is generally defined at (0, 0, 0), regardless of its final position in the scene. Typically, models are initially designed with (0, 0, 0) as their reference point. Consequently, the vertices of the model are expressed in object space, defined relative to the object’s local origin.
+
+    \item \textbf{World Space}
+    
+    World space coordinates represent the position of all vertices relative to the global world. This is the coordinate space where objects are transformed and distributed across the scene, typically in a realistic manner. The transformation from local space to world space is achieved using the model matrix.
+
+    The model matrix is a transformation matrix that applies translation, scaling, and/or rotation to position an object correctly in the world. For example, imagine resizing a house to make it smaller (since it was too large in local space), moving it to a suburban area, and rotating it slightly on the y-axis to align with neighboring houses. 
+
+    \item \textbf{Camera Space}
+
+    The camera space, or view space, represents the coordinate system relative to the camera’s perspective. It is derived by transforming world-space coordinates into a space where objects are positioned relative to the camera’s viewpoint.
+
+    In this coordinate system, the scene is transformed so that specific objects appear directly in front of the camera. This transformation typically involves a combination of translation and rotation operations to reposition and orient the scene with respect to the camera. These transformations are stored inside a view matrix, which is responsible for converting coordinates from world space to view space.
+
+    \item \textbf{Clip Space}
+
+    Clip space represents a coordinate system where all points must fall within a predefined range. Any point falling outside this range is excluded from further processing, a process referred to as “clipping”. Only the remaining points within this range will ultimately contribute to fragments visible on the screen.
+
+    To transform vertex coordinates from view space to clip space, a projection matrix is used. This matrix defines a specific range for coordinates, such as [-1000, 1000] along each dimension. The projection matrix maps these coordinates into normalized device coordinates (NDC), which are constrained to the range [-1.0, 1.0]. Coordinates that fall outside this range are not mapped into NDC and are subsequently clipped.
+
+    The viewing volume created by the projection matrix is referred to as a frustum. Any coordinate within this frustum will be projected onto the user’s screen. The process of transforming 3D coordinates in the frustum into normalized device coordinates, which are more straightforward to map to 2D screen space, is termed projection. This transformation crucially facilitates the mapping of 3D data to a 2D viewing plane.
+
+    \item \textbf{Screen Space}
+
+    Screen space, or window space, refers to the coordinate system used to represent positions on a two-dimensional screen or display device. It is the final coordinate system in the rendering pipeline, where objects and scenes from a 3D world are mapped to the 2D plane of the screen for display.
+    
+    The transformation of clip coordinates to screen coordinates is achieved through a process known as the viewport transformation. This transformation maps coordinates from the NDC range of [-1.0, 1.0] to the coordinate range specified by the glViewport function. The resulting screen coordinates are subsequently passed to the rasterizer, where they are converted into fragments for further processing.
+    
+\end{enumerate}
+
+
+\subsection{Graphic Pipeline}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{theoretical-background/images/graphics_pipeline.png}
+    \caption[Graphics Pipeline]{Graphics Pipeline (image from \cite{angel2019interactive})} 
+    \label{fig:graphics_pipeline}
+\end{figure}
+
+The Graphics Pipeline refers to the structured process of generating a 2D image from a collection of 3D objects. This process involves multiple stages, each responsible for transforming 3D representations into a final 2D image displayed on the screen.
+
+Each object in computer graphics is composed of graphical primitives, which in turn consist of a set of vertices. In complex scenes, there may be a substantial number of vertices defining the various objects. To generate an image, all vertices must undergo consistent processing to ensure accurate rendering in the frame buffer. The steps required for modeling and rendering an object are illustrated in Figure~\ref{fig:graphics_pipeline}.
+
+\subsubsection{Vertex Processor}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{theoretical-background/images/vertex_processor.png}
+    \caption{Vertex Processing Steps} 
+    \label{fig:vertex_processor}
+\end{figure}
+
+Before entering the rendering pipeline, each object must first undergo vertex processing. This step involves transforming the vertex data into geometric representations that can be rendered within a two-dimensional viewport, as illustrated in Figure~\ref{fig:vertex_processor}. 
+
+These steps can be viewed as transformations between representations of objects in different coordinate systems. A major part of viewing is to convert to a representation of objects from the system in which they were defined to a representation in terms of the coordinate system of the camera. 
+
+The vertices of a model are usually defined in object space, which is a local coordinate system specific to that model. The position and orientation of each model are then expressed in world space, a global coordinate system that connects all the individual object spaces. Before rendering, the vertices must be transformed from object space to camera space. This transformation can be done in a single step by combining the matrices for object-to-world and world-to-camera transformations. The resulting combined matrix is called the model-view transformation.
+
+Once the vertices are in camera space, they undergo a projection transformation. This step applies perspective, making objects appear smaller as they move farther from the camera. The projection uses four-dimensional homogeneous coordinates, placing the vertices in a space called homogeneous clip space. 
+
+\subsubsection{Clipping and primitive assembly}
+
+This step clips graphics primitives so they fit within the visible area of the scene, ensuring that no part of a primitive outside the viewport is rendered.
+
+Inhomogeneous clip space, vertices are in normalized device coordinates (NDC), where their x, y, and z values are scaled to fit within the range [-1, 1]. These coordinates indicate their final positions relative to the viewport. Next, the vertices go through a final step called the viewport transformation, which converts the normalized coordinates into actual pixel coordinates for the viewport. During this process, the z-coordinate is mapped to a floating-point range of [0, 1] and then adjusted based on the bit depth of the depth buffer. Once this transformation is complete, the vertices are in window space and ready for rendering.
+
+\subsubsection{Rasterization}
+
+After a model’s vertices are clipped and transformed into window space, the GPU figures out which pixels in the viewport are covered by each graphics primitive. This process, called rasterization, involves filling the horizontal spans of pixels that make up a primitive. For instance, if a triangle is defined by three vertices and has a solid color, the rasterizer identifies which pixels in the frame buffer fall within the triangle. The rasterizer’s output is a collection of fragments for each primitive. A fragment is like a potential pixel, holding details such as its color and position, which are used to update the matching pixel in the frame buffer. Fragments may also include depth information, which helps later stages determine if a fragment is hidden behind other fragments already rasterized for the same pixel.
+
+\subsubsection{Fragment processing}
+
+This step processes the fragments created by the rasterizer, calculating depth, interpolated vertex colors, and texture coordinates for each pixel. If the scene includes 3D data, some fragments might be hidden because their surfaces are blocked by others. The fragment’s color can also be modified through effects like texture or bump mapping.
+
+\subsection{Depth Map}
+
+\begin{figure}[H]
+    \centering    \includegraphics[width=0.4\linewidth]{theoretical-background//images/depth_map.png}
+    \caption{Depth Map}
+    \label{fig:depthmap}
+\end{figure}
+
+In computer graphics, a depth map is an image that stores depth information of a scene from the viewpoint of a camera. It represents the distances between the camera and the objects in the 3D scene, often as a 32-bit floating-point, 24-bit fixed-point integer, or 16-bit fixed-point integer value for each pixel. It uses grayscale values, with darker shades indicating closer points and lighter shades representing farther ones. Depth maps are used in various fields, including photography, computer vision, and 3D modeling, to understand the spatial relationships between objects in a scene. It is typically used in 3D rendering pipelines to compute realistic lighting, shading, and occlusion effects. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{theoretical-background//images/depth_buffer.png}
+    \caption{Depth Buffer method}
+    \label{fig:depth_buffer}
+\end{figure}
+
+The depth buffer, similar to the color buffer (which stores fragment colors representing the visual output), is a per-fragment storage mechanism with the same width and height as the color buffer. It is automatically generated by the windowing system and holds depth values as 16-bit, 24-bit, or 32-bit floating-point numbers, providing precise information about fragment depth for rendering purposes.
+
+Depth testing in OpenGL ensures correct rendering of objects based on their distance from the camera. Each pixel has a depth value stored in the depth buffer, representing the closest fragment rendered so far. When a new fragment is processed, its depth is compared to the current value in the buffer using a depth function, such as GL\_LESS. If the fragment passes the test (e.g., it is closer), it updates the depth buffer and its color is written to the framebuffer; otherwise, it is discarded. This process manages multiple fragments mapping to the same pixel, ensuring only the closest visible surface is displayed while occluded fragments are ignored.

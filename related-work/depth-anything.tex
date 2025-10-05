@@ -1,0 +1,93 @@
+\section{Depth Anything: Unleashing the Power of Large-Scale Unlabeled Data}
+
+\subsection{Contributions}
+
+The authors propose Depth Anything \cite{yang2024depth} with the ambition of becoming a foundation model for MDE in the real world, capable of handling any images under any circumstances. Depth Anything is trained on a massive amount of unlabeled data, approximately 62 million images. The authors highlight a key practice in jointly training large-scale labeled and unlabeled images. Moreover, Depth Anything inherits rich semantic priors from the pretrained DINOv2 \cite{oquab2023dinov2} encoders for better scene understanding, rather than relying on an auxiliary semantic segmentation task. Evaluations show that Depth Anything has stronger zero-shot capability, and when fine-tuned with metric depth, it can outperform previous MDE methods.
+
+\subsection{Method}
+
+Depth Anything is trained using the teacher-student method, where both the teacher and student models utilize an encoder-decoder architecture.
+
+\noindent \textbf{Training Teacher Model}
+
+The teacher model is trained in a fully supervised manner on approximately 1.5 million images from various datasets, using the affine-invariant loss in the normalized disparity space $d$, with values ranging in $[0,1]$.
+
+\begin{equation}
+\mathcal{L}_l = \frac{1}{HW} \sum_{i=1}^{HW} \rho(d_i^*, d_i),
+\end{equation}
+
+where $d_i^*$ and $d_i$ are the prediction and ground truth, respectively. And $\rho$ is the affine-invariant mean absolute error loss $\rho(d_i^*, d_i) = \left| \hat{d}_i^* - \hat{d}_i \right|$, where $\hat{d}_i^*$ and $\hat{d}_i$ are the scaled and shifted versions of the prediction $d_i^*$ and ground truth $d_i$.
+
+The best performed model with DINO-v2 \cite{oquab2023dinov2} as the encoder and DPT \cite{ranftl2021vision} as the decoder is selected to 
+be the teacher model $T$, making pseudo labeled for large scale unlabeled data collected to train the student network $S$. 
+
+\noindent \textbf{Training Student Model}
+
+% The combination of both labeled and unlabeled dataset được sử dụng để huấn luyện student model $S$, với tập unlabeled khoảng 62M ảnh và sử dụng teacher model để làm pseudo label, như vậy student model $S$ được train trên tổng cộng 63.5M ảnh. Tuy nhiên nếu chỉ sử dụng pseudo label để cho model học theo dạng supervised sẽ không thể cải thiện được vì teacher model train trên closed domain sẽ cho label với nhiều noise và không thực sự chính xác. Nhóm tác giả đề xuất to challenge the student with a more difficult optimization target for additional visual knowledge on unlabeled images, that is to inject strong perturbations $\mathcal{S}$ to unlabeled images during training, one is strong color distortions with color jittering and Gaussian blurring, and a strong spatial distortion with CutMix.
+
+% Để train MDE với CutMix, nhóm tác giả formulate bài toán như sau: a random
+% pair of unlabeled images $u_a$ and $u_b$ is applied CutMix pertubation 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{related-work//images/depth-anything-pipeline.png}
+    \caption{Depth Anything training strategy \cite{yang2024depth}}
+    \label{fig:depth-anything-pipeline}
+\end{figure}
+
+Figure \ref{fig:depth-anything-pipeline} depicts the training strategy of the proposed Depth Anything student model. The combination of both labeled and unlabeled datasets is used to train the student model $S$, with the unlabeled dataset containing approximately 62 million images and using a teacher model to generate pseudo-labels. As a result, the student model $S$ is trained on a total of 63.5 million images. However, solely relying on pseudo-labels for supervised learning would not lead to significant improvements because the teacher model, trained on a closed domain, produces labels with a lot of noise and lacks accuracy. The authors propose challenging the student model with a more difficult optimization target to extract additional visual knowledge from unlabeled images. This involves injecting strong perturbations $\mathcal{S}$ into the unlabeled images during training. These perturbations include strong color distortions with color jittering and Gaussian blurring, and a strong spatial distortion using CutMix \cite{yun2019cutmix}.
+
+\noindent \textbf{Finetuning on metric depth}
+Adopting the framework proposed by Bhat et at. \cite{bhat2023zoedepth}, a metric bins module is added and the whole system is trained on metric depth and evaluate on 2 benchmarks NYU Depth-V2 \cite{silberman2012indoor} and KITTI \cite{geiger2012we}.
+
+The main loss function used for finetuning is Scale-Invariant Loss (\ref{si-loss}):
+
+\begin{equation}
+    \mathcal{L}_{silog}(y, y^*) = \frac{1}{n}\sum_id_i^2-  \frac{\lambda}{n^2} \left( \sum_{i}d_i \right)^2, \quad \text{with} \quad d_i = \text{log}y_i - \text{log}{y_i^*}
+\end{equation}
+
+\subsection{Analysis}
+Depth Anything has successfully embodied the authors' ambitions to become a foundation model for the monocular depth estimation (MDE) problem in-the-wild. Additionally, Depth Anything performs well when fine-tuned on both depth metrics and semantic segmentation tasks.
+
+However, one question arises: Does the model need 63M images to perform well on metric depth estimation? As using noisy pseudo labels might not result in improving the student model. With this in mind, we conducted experiments to demonstrate that without finetuning on extensive unlabeled data, the model is still able to perform well on metric depth estimation, and we further boost the performance by leveraging the joint learning technique of depth estimation and segmentation.
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.75\linewidth]{related-work//images/cutmix.png}
+%     \caption{CutMix Illustration \cite{yun2019cutmix}}
+%     \label{fig:cutmix}
+% \end{figure}
+
+% To train MDE (Monocular Depth Estimation) with CutMix, the authors formulate the problem as follows: a random pair of unlabeled images $u_a$ and $u_b$ is subjected to the CutMix perturbation.
+
+% \begin{equation}
+%     u_{ab} = u_a \odot M + u_b \odot (1 - M)
+% \end{equation}
+
+% where M is a binary mask with a rectangle region. The unlabeled loss $\mathcal{L}_u^M$ is obtained by computing affine-invariant loss in valid regions defined by $M$
+
+% \begin{equation}
+%     \mathcal{L}_u^M = \rho(S(u_{ab}) \odot M, T(u_a) \odot M)
+% \end{equation}
+% Perform the same calculation with $\mathcal{L}_u^{1-M}$ and aggregate the two losses via weighted averaging:
+
+% \begin{equation}
+%     \mathcal{L}_u = \frac{\sum M}{HW} \mathcal{L}_u^M + \frac{\sum (1 - M)}{HW} \mathcal{L}_u^{1-M}.
+% \end{equation}
+
+% The authors also carry out experiments with semantic segmentation as an auxiliary task for training student model $S$ on unlabeled images. However, they stated that it could not boost the performance of the original MDE model, due to the fact decoding an image into a discrete class space loses too much semantic information when employing a shared encoder and dual decoder architecture, one for depth estimation and the other for segmentation with upto 4,000 classes. Therefore, the authors use DINOv2 \cite{oquab2023dinov2}, a pretrained encoder widely adopted in semantic-related tasks like image retrieval and semantic segmentation, to transfer its strong semantic capability to the student model. They propose a feature alignment loss
+
+% \begin{equation}
+%     \mathcal{L}_{\text{feat}} = 1 - \frac{1}{HW} \sum_{i=1}^{HW} \cos(f_i, f'_i)
+% \end{equation}
+
+% where $\cos(\cdot, \cdot)$ measures the cosine similarity between two feature vectors $f$, $f'$ extracted from the depth model $S$ and a frozen DINOv2 \cite{oquab2023dinov2} encoder respectively.
+
+% The average combination of three losses $\mathcal{L}_l$, $\mathcal{L}_u$, and $\mathcal{L}_{feat}$ is used to train the student model $S$.
+
+% \subsection{Analysis}
+
+% Depth Anything has successfully embodied the authors' ambitions to become a foundation model for the monocular depth estimation (MDE) problem in-the-wild, leveraging a massive amount of unlabeled data with the proposed training method. Additionally, Depth Anything performs well when fine-tuned on both depth metrics and semantic segmentation tasks.
+
+% However, Depth Anything still has the following limitations: (1) while it utilizes a large dataset, the use of a teacher model $T$ trained on only 1.5 million images with ground truth depth maps to generate pseudo labels does not fully demonstrate robustness, as a result, the 62 million images with noisy pseudo depth maps are not effectively leveraged for their data diversity; (2) Depth Anything is trained on relative depth and fine-tuned on metric depth datasets to boost performance, which leaves the problem of monocular metric depth estimation in-the-wild as an open topic, with pioneering efforts such as UniDepth \cite{piccinelli2024unidepth} leading the way; (3) depth maps predicted by Depth Anything still lack fine details, and depth along object edges tends to appear blurry, which may stem from training with noisy in-the-wild data and pseudo labels, and it could be improved by incorporating synthetic data generated using computer graphics with ground truth depth maps.
+
+% Overall, Depth Anything has the potential to outperform other MDE foundation models like MiDaS \cite{ranftl2020towards} in relative depth and emerge as a new-generation foundation model, facilitating various MDE-related research such as PatchFusion \cite{li2024patchfusion} and even extending to other tasks like 3D reconstruction.

@@ -1,0 +1,217 @@
+\section{Monocular Depth Estimation}
+
+Monocular depth estimation is the process of estimating the distance from each pixel in an image to the camera, or equivalently, generating a depth map from a single RGB image. Generally, depth estimation can be approached in three ways: methods based on depth cues, machine learning techniques, and deep learning-based methods. In this review, we focus on deep learning-based methods, which are at the forefront of recent advancements. A typical deep learning pipeline for MDE is illustrated in Figure~\ref{fig:deep-learning-pipeline}. Broadly, MDE methods can be categorized into two primary approaches: absolute depth estimation and relative depth estimation.
+
+\begin{figure}[H]
+    \centering    
+    \includegraphics[width=0.7\linewidth]{theoretical-background/images/pipeline-deep-learning.png}
+    \caption{The general pipeline of deep learning for monocular depth estimation}
+    \label{fig:deep-learning-pipeline}
+\end{figure}
+
+\subsection{Absolute Monocular Depth Estimation}
+Absolute (or metric) monocular depth estimation involves estimating the physical distance of each pixel in an image from the camera. This approach assigns each pixel a real depth value, typically measured in meters.
+
+The primary advantage of metric depth estimation over relative depth estimation lies in its practical utility for a wide range of downstream applications. These include robotics tasks such as autonomous driving, mapping, and motion planning, where precise depth measurements are crucial.
+
+However, a significant challenge arises from the diversity of datasets used for metric MDE. Each dataset is typically captured with different cameras, each having unique intrinsic parameters such as focal length. MDE models often overfit the specific characteristics of the dataset they are trained on, making generalization across datasets a persistent and critical problem in metric depth estimation. The problem doesn't stop here, in the real world, capturing images together with their metric depth maps, requires a very complex and expensive setup, such as \cite{Geiger2013IJRR} utilizing the laser scanner Velodyne HDL 64e which costs up to 5000 dollars.
+
+\subsection{Relative Monocular Depth Estimation}
+Relative monocular depth estimation predicts the depth values of each pixel to indicate their relative distances, focusing on which pixels are closer or farther from others rather than providing exact physical measurements. The predicted depth values are typically normalized within a range, such as 0–1 or 0–255.
+
+Unlike metric depth estimation, relative depth (e.g., affine-invariant depth) is well-suited for downstream tasks requiring less precise physical measurements but instead rely on accurate geometric relationships. Such tasks include 3D scene understanding, point cloud generation, and object segmentation, where the relative scale of objects within a scene is sufficient to achieve the desired results.
+
+One of the key advantages of relative depth estimation is its robustness to variations in intrinsic camera parameters. By emphasizing the relative scale of objects within a scene rather than absolute distances, it generalizes more effectively across datasets captured with diverse camera setups.
+
+However, the primary limitation of relative MDE is its lack of precision and the inability to provide physical measurements, which restricts its applicability in tasks requiring absolute depth values.
+
+\subsection{Popular loss function}
+
+
+\subsubsection{Scale-Invariant Loss} \label{si-loss}
+The global scale of a scene plays a crucial role in depth prediction, as using RMSE in log space alone is insufficient to minimize the discrepancy between the average scale of the predictions and the ground truth. This motivated Eigen et al. \cite{eigen2014depth} to propose the scale-invariant mean squared error in log space.
+
+For a predicted depth map $y$ and ground truth $y^*$, we only consider $n$ valid pixel, and $d_i = \text{log}(y_i) - \text{log}(y_i^*)$, we denote
+\begin{equation}
+    \begin{split}
+        D(y, y^*) &= \frac{1}{2n}\sum_{i,j}((\text{log}(y_i)-\text{log}(y_j)) - (\text{log}(y_i^*)-\text{log}(y_j^*)))^2 \\
+        &= \frac{1}{n}\sum_i d_i^2 - \frac{1}{n^2}\sum_{i, j}d_i d_j = \frac{1}{n}\sum_i d_i^2 - \frac{1}{n^2} \left( \sum_{i}d_i \right)^2
+    \end{split}
+\end{equation}
+
+The idea is that each pair of pixels in the predicted depth map must differ in depth by an amount that is proportional to the corresponding pair in the ground truth, preserving the relative scaling. The error contains 2 terms, the first term can be interpreted as $l_2$ error, meanwhile, the second term $- \frac{1}{n^2}\sum_{i, j}d_i d_j$ will help penalize if the two values are opposed. The training loss is then formulated as follows:
+\begin{equation} \label{SILogLoss}
+    \mathcal{L}_{silog}(y, y^*) = \frac{1}{n}\sum_id_i^2-  \frac{\lambda}{n^2} \left( \sum_{i}d_i \right)^2, \quad \text{with} \quad d_i = \text{log}y_i - \text{log}{y_i^*}
+\end{equation}
+$\lambda$ will be a term in range $[0, 1]$, $\lambda = 0$ will make this loss exactly $l_2$ loss and $\lambda = 1$ make this loss exactly scale invariant error. The author proposed the use of $\lambda = 0.5$. Scale-invariant loss is widely used for metric MDE e.g., Adabins \cite{bhat2021adabins}, PatchFusion \cite{li2024patchfusion}.
+
+
+
+\subsubsection{Scale and Shift Invariant Loss} \label{midas-method}
+ Proposed by \cite{ranftl2020towards}, Scale and Shift Invariant loss starts by
+$M$ denotes the number of pixels in the image with valid ground truth, $\text{d}$ and $\text{d}^*$ are the predicted and the ground truth disparity, $\text{d}, \text{d}^* \in \mathbb{R}^M$. The scale and shift invariant loss is defined as:
+\begin{equation} \label{ssi-loss}
+    \mathcal{L}_{ssi}(\hat{\text{d}}, \hat{\text{d}}^{*}) = \frac{1}{2M}\sum^{M}_{i=1}\rho(\hat{\text{d}}_i-\hat{\text{d}}_i^{*})
+\end{equation}
+
+where $\hat{\text{d}}$, $\hat{\text{d}}^*$ are the scaled and shifted versions of the prediction and the ground truth respectively, and $\rho$ defines the specific type of loss function. The functions $s: \mathbb{R}^M \to {\mathbb{R}}_{+} $ and $t: \mathbb{R}^M \to {\mathbb{R}}_{+}$ denote the estimators of scale and translation. The goal is to align the prediction and ground truth in terms of scale and shift, enforcing the constraints $s(\hat{\text{d}}) \approx s(\hat{\text{d}}^*)$ and $t(\hat{\text{d}}) \approx t(\hat{\text{d}}^*)$. To achieve this alignment, two approaches can be adopted: applying a least-squares fitting method or using a modified loss function.
+
+\noindent \textbf{Least-square method}
+
+These criteria will define the least square method:
+\begin{equation} \label{least-squre-method}
+    \begin{split}
+        (s, t) = \argmin_{s,t} \sum_{i=1}^M(s\text{d}_i+t-\text{d}_i^{*})^2, \\
+        \hat{\text{d}} = s\text{d}+t, \quad \text{and} \quad \hat{\text{d}}_* = {\text{d}}^*
+    \end{split}
+\end{equation}
+
+This method utilizes the Mean Squared Error (MSE) loss $\rho(x) = \rho_{mse}(x) = x^2$, hence it is usually denoted as $\mathcal{L}_{ssimse}$. However, MSE is highly sensitive to outliers, which poses a challenge given that most datasets contain imperfect ground truth. A second, more robust approach was proposed to address this limitation.
+
+\noindent \textbf{Means absolute deviation with median}
+
+This approach defines the two estimators
+\begin{equation}
+    t(\text{d}) = \text{median(d)}, \quad s(\text{d}) = \frac{1}{M}\sum^{M}_{i=1}|\text{d} - t(\text{d})|
+\end{equation}
+
+Then normalize both prediction and ground truth to ensure zero translation and unit scale:
+
+\begin{equation}
+    \hat{\text{d}} = \frac{\text{d} - t(\text{d})}{s(\text{d})}, \quad \hat{\text{d}^*} = \frac{\text{d}^* - t(\text{d}^*)}{s(\text{d}^*)}
+\end{equation}
+
+The second approach is then the combination of 2  robust losses $\mathcal{L}_{ssimae}$ ($\rho_{mae} = |x|$) and trimming $20\%$ largest residuals for every sample, which this loss defined as 
+\begin{equation}
+    \mathcal{L}_{ssitrim}(\hat{\text{d}}, \hat{\text{d}}^{*}) = \frac{1}{2M}\sum^{U_m}_{j=1}\rho_{mae}(\hat{\text{d}}_j-\hat{\text{d}}_j^{*})
+\end{equation}
+with $|\hat{\text{d}}_j - \hat{\text{d}}_j| \leq |\hat{\text{d}}_{j+1} - \hat{\text{d}}_{j+1}|$ and $U_m = 0.8M$. Shift and scale invariant loss performs especially well under the context of relative MDE depth, which was utilized in some recent works \cite{ganj2024hybriddepthrobustmetricdepth}, \cite{h2024scale}.
+
+\subsubsection{Multiscale Gradient Loss}
+Li and Snavely proposed multi-scale scale-invariant gradient matching loss \cite{li2018megadepth}. Their idea is to encourage smoother gradient change and depth discontinuities in the predicted depth map, they defined an $l^1$ penalty on differences in log-depth gradients between the prediction and ground truth depth map.
+
+\begin{equation}
+    \mathcal{L}_{\text{grad}} = \frac{1}{n}\sum_k\sum_i(|\nabla_x R_i^k| + |\nabla_y R_i^k|)
+\end{equation}
+where $R_i^k$ is the value of the log-depth difference map at position $i$ and scale $k$. The terms $\nabla_x$ and $\nabla_y$ denote the changes in depth along $x$ and $y$ axes. This loss takes the sum of absolute differences of the gradient along both the horizontal and vertical respectively at scale $k$ resolutions.
+
+The multi-scale gradient loss is computed by applying the gradient loss at multiple resolutions of the image. Typically, the image is downscaled by a factor of 2 at each level, for example, an $H \times W$ image then will be rescaled to $\frac{H}{2}\times\frac{W}{2}$, then $\frac{H}{4}\times\frac{W}{4}$, and so on. This allows the network to focus on both high-level and fine-grained depth information across different scales. This multi-scale gradient loss has been effectively employed in various works, such as \cite{h2024scale}.
+
+
+\subsubsection{Ordinal Ranking Loss}
+
+Proposed by Chen et al. \cite{chen2016single}, this loss was developed for relative depth learning to infer metric depth from relative depth annotations. As its name suggests, this ranking loss encourages the predicted depth map to preserve the ordinal relations present in the ground truth. Ordinal relations can be understood as the relative depth relationships between pixels—whether one pixel is closer, farther, or at the same depth compared to another.
+
+They defined the ordinal loss as this, consider a training image $I$ and its $K$ queries $R= \{(i_k, j_k, r_k)\}, \;  k = 1, 2, \dots, K $, where $i_k$ and $j_k$ are the location of the first and second point of the $k$-th query respectively, and $r_k \in \{+1, 1, 0\}$ is the ground truth depth relation between $i_k$ and $j_k$ $+1$ denotes closer, $-1$ denotes further and $0$ denotes equal. Let $z$ be the predicted depth map and $z_{i_k}, z_{j_k}$ are the depth at point $i_k$ and $j_k$. The ordinal loss function is defined as the sum of the loss of each query $k$.
+\begin{equation}
+    L(I, R, z) = \sum_{k=1}^K \psi_k(I, i_k,j_k, r,z)
+\end{equation}
+where the loss of $k$-query 
+\begin{equation}
+    \psi_k(I, i_k,j_k, r,z) =
+    \begin{cases}
+      \text{log}(1+ \text{exp}(-z_{i_k} + z_{j_k})), & \quad r_k = +1\\
+      \text{log}(1+ \text{exp}(z_{i_k} - z_{j_k})), & \quad r_k = -1\\
+      (z_{i_k} - z_{j_k})^2, & \quad r_k = 0.
+    \end{cases} 
+\end{equation}
+
+This query loss is essentially a ranking loss encouraging a small difference between depths if the ground truth relation is equality; and a large difference otherwise.
+
+This loss was proposed in 2016, later it had a lot of subsequent versions, like with SIDepth \cite{h2024scale} the authors noticed the drawback of this loss is that when the pixel ordering is correct the loss still penalized, hence their proposed version for a given pixel pair $(i,j)$
+\begin{equation}
+    \mathcal{L}_o(i, j) =
+    \begin{cases}
+        (\Delta O_{ij})^2,  & if |\Delta \hat{O}_{ij}| < \delta \\
+        \text{ReLU}(-\Delta O_{ij} \times \text{sgn}(\Delta \hat{O}_{ij})), & otherwise
+    \end{cases}
+\end{equation}
+where $O$ and $\hat{O}$ represent the predicted and the ground truth disparity, the threshold $\delta$ is usually around $0.01$.
+% giải thích tại sáo nó work, ưu nhược điẻm
+
+% \begin{equation*}
+%     \begin{split}
+%         L_1(d, d^*) &= \frac{1}{N} \sum_{i=1}^N \| d_i - d_i^* \|_1 \\
+%         L_2(d, d^*) &= \frac{1}{N} \sum_{i=1}^N \| d_i - d_i^* \|_2^2 \\
+%         L(logd) &= \frac{1}{N} \sum_{i=1}^Ny_i^2  - \frac{\lambda}{N} \left(\sum_{i=1}^Ny_i^2 y_i \right)^2
+%     \end{split}
+% \end{equation*}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+% \subsection{Supervised Learning Methods}
+
+% \begin{figure}[H]
+%     \centering    
+%     \includegraphics[width=0.7\linewidth]{theoretical-background/images/sup-pipeline.png}
+%     \caption{The general model for supervised MDE (adapts from \cite{ming2021deep})}
+%     \label{fig:sup-depth-pipeline}
+% \end{figure}
+
+
+% Supervised MDE methods are typically trained as shown in Figure \ref{fig:sup-depth-pipeline}. The depth network often utilizes CNN-based, RNN-based, transformer-based architectures, or GAN-based architectures, each offering unique approaches. 
+% \begin{itemize}
+%     \item \textbf{CNN-based methods} primarily learn the spatial features of the scene. Convolutional layers extract depth-related features, and the depth map is reconstructed through deconvolution.
+%     \item \textbf{RNN-based methods}, such as LSTM (Long Short-Term Memory) or ConvLSTM (Convolutional LSTM) modules, are designed to capture spatial and temporal information, particularly useful for dynamic scenes or video-based depth estimation.
+%     \item \textbf{Transformer-based methods} leverage the attention mechanism to capture long-range dependencies across the image, which helps effectively handle global context and spatial relationships.
+%     \item \textbf{GAN-based methods} employ a generator-discriminator framework. The generator creates depth maps, while the discriminator evaluates their realism, with adversarial loss helping to refine the depth prediction.
+% \end{itemize}
+
+% Below are some loss functions that are commonly used for supervised learning.
+% \vspace{-0.5cm}
+% \begin{equation*}
+%     \begin{split}
+%         L_1(d, d^*) &= \frac{1}{N} \sum_{i=1}^N \| d_i - d_i^* \|_1 \\
+%         L_2(d, d^*) &= \frac{1}{N} \sum_{i=1}^N \| d_i - d_i^* \|_2^2 \\
+%         L(logd) &= \frac{1}{N} \sum_{i=1}^Ny_i^2  - \frac{\lambda}{N} \left(\sum_{i=1}^Ny_i^2 y_i \right)^2
+%     \end{split}
+% \end{equation*}
+% where $d$ and $d^*$ are estimated and ground truth depth respectively.
+
+% \subsection{Unsupervised Learning Methods}
+% Unsupervised MDE addresses a key challenge of supervised methods: the need for ground truth depth maps. Unsupervised MDE primarily employs two approaches: stereo matching and monocular image sequences.
+
+% \subsubsection{Stereo Matching Approach}
+% This approach is directly related to the traditional stereo-matching methods, utilizing the left and right images from stereo pair-wise images. The depth network estimates the disparity map between the left and right images, where the new image can be constructed with the image warping based on the disparity map and the right image, as displayed \ref{fig:unsup-stereo}.
+
+% \begin{figure}[H]
+%     \centering    
+%     \includegraphics[width=0.7\linewidth]{theoretical-background/images/unsup-stereo.png}
+%     \caption{The general model of unsupervised learning with stereo matching for MDE (adapts from \cite{ming2021deep})}
+%     \label{fig:unsup-stereo}
+% \end{figure}
+
+% The training constraint is then the reconstruction error between the source and the reconstructed image. Common reconstruction losses usually are $L_1$ and $SSIM$.
+% \begin{equation*}
+%     L_{rec} = \alpha \frac{1 - SSIM(I(p) - I^w(p))}{2} + (1-\alpha){|I(p)-I^w(p)|}_1
+% \end{equation*}
+% where $I(p)$ and $I^w(p)$ are the source image and the warped image respectively.
+
+% \subsubsection{Monocular Sequences Approach}
+% Since stereo matching still requires datasets of paired images, an alternative approach utilizing videos from a single camera has been developed. his method leverages the idea that depth can be inferred by predicting camera motion.
+% \begin{figure}[H]
+%     \centering    
+%     \includegraphics[width=0.6\linewidth]{theoretical-background/images/unsup-video.png}
+%     \caption{The general model of unsupervised learning on monocular sequences for MDE (adapts from \cite{ming2021deep})}
+%     \label{fig:unsup-vid}
+% \end{figure}
+
+% The general framework for this approach, illustrated in \ref{fig:unsup-vid}, comprises two networks: a depth network for depth estimation and a pose network for predicting camera motion. These networks are trained jointly and constrained by an image reconstruction loss. Unlike stereo matching, where the reconstructed image is warped from paired images, this approach warps the image from adjacent frames in a video sequence. While the reconstruction loss is similar to that used in stereo matching, the final loss is typically augmented with additional terms, such as a smoothness loss, for better performance.
+
+
+
+
+

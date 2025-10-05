@@ -1,0 +1,83 @@
+\section{Metrics}
+
+
+
+\subsection{MDE metrics}
+% Evaluation metrics include error and accuracy metrics. The error metrics include absolute relative error, square relative error, root means square error, and logarithm root mean square error. The accuracy rate metrics include $\delta < 1.25^t$, where $t = 1,2,3$. Below are the formulas for these metrics.
+
+Provided that $\hat{d_i}$  is the predicted depth,  $d_i$ is the ground truth depth, and N is the number of valid pixels.
+
+\noindent \textbf{Mean Absolute Relative Error}
+
+The Mean Absolute Relative Error (AbsRel) calculates the average relative difference between the predicted and true depth values. It is given by:
+
+\begin{equation}
+    \text{AbsRel} = \frac{1}{N} \sum_{i=1}^{N} \frac{|\hat{d}_i - d_i|}{d_i}
+    \label{eq:are}
+\end{equation}
+
+This metric captures the average magnitude of the error relative to the ground truth, with smaller values indicating better performance.
+
+\noindent \textbf{Mean Squared Relative Error}
+
+The Mean Squared Relative Error (MSRE) calculates the average squared relative difference between the predicted and true depth values. It is given by:
+
+\begin{equation}
+    \text{MSRE} = \frac{1}{N} \sum_{i=1}^{N} \left( \frac{\hat{d}_i - d_i}{d_i} \right)^2
+    \label{eq:sre}
+\end{equation}
+
+This metric is particularly useful when larger errors are more undesirable, as it emphasizes large discrepancies between predicted and actual depth values, making it sensitive to outliers. Smaller values of MSRE indicate better performance, as they reflect smaller relative errors in the depth estimation.
+
+\noindent \textbf{Root Mean Squared Error}
+
+The Root Mean Square Error (RMSE) calculates the average magnitude of the errors between predicted and true depth values. It is given by:
+
+\begin{equation}
+\text{RMSE} = \sqrt{\frac{1}{N} \sum_{i=1}^{N} (\hat{d}_i - d_i)^2}
+\label{eq:rmse}
+\end{equation}
+
+RMSE provides a measure of the average magnitude of the errors, where smaller values indicate better model performance. This metric is sensitive to large errors, which makes it especially useful for evaluating overall precision, as it penalizes significant discrepancies between predicted and ground truth values.
+
+\noindent \textbf{Threshold Accuracy}
+
+$\delta_t$ evaluates the proportion of predicted depth values that are within a factor of $1.25^t$ of the ground truth depth values ($\delta < 1.25^t$), where $t = 1,2,3$
+
+\begin{equation}
+    \delta_t = \text{proportion of predicted depths where} \max \left( \frac{d_i}{\hat{d}_i}, \frac{\hat{d}_i}{d_i} \right) < 1.25^t 
+\end{equation}
+
+The metric counts how many times the predicted depth $\hat{d_i}$ is within a factor of $1.25^t$ of the ground truth depth $d_i$.
+
+These accuracy metrics clearly explain the model’s ability to predict depth within an acceptable range, with higher values of $t$ representing less strict accuracy requirements.
+
+\subsection{Segmentation metrics}
+\noindent \textbf{Pixel Accuracy}
+
+Pixel Accuracy ($PA$) denotes the percentage of pixels that are accurately classified in the image. The metric is defined as the ratio
+\begin{equation}
+    PA = \frac{\sum_{j=1}^k n_{jj}}{\sum_{j=1}^k t_j}
+\end{equation}
+
+where $n_{jj}$ represent the number of pixels both classified and labeled as $j$, $k$ is number of classes, $t_j$ is the total number of pixels labeled as class $j$.
+
+\noindent \textbf{Mean Class Accuracy}
+
+Mean Class Accuracy ($mPA$) is the average of the pixel accuracies computed separately for each class.
+\begin{equation}
+    mPA = \frac{1}{k} \sum_{j=1}^k \frac{ n_{jj}}{ t_j}
+\end{equation}
+
+\noindent \textbf{Mean Intersection over Union}
+
+Mean Intersection over Union (mIoU) is calculated by computing the IoU for each class, then taking the mean across all classes.
+\begin{equation}
+    IoU_i = \frac{n_{ii}}{\sum_j n_{ij} + \sum_k n_{ki} - n_{ii}}
+\end{equation}
+
+where $n_{ii}$ is the number of pixels correctly predicted for class $i$, $n_{ij}$ is the total of pixels predicted as class $i$, $n_{ki}$ is the number of groundtruth pixels of class $i$, $k$ is number of classes. The mean IoU is then defined as:
+
+\begin{equation}
+    mIoU = \frac{1}{k} \sum_{i=1}^k IoU_i
+\end{equation}

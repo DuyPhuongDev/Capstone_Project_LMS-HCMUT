@@ -1,0 +1,162 @@
+\chapter{Appendix}
+
+Our team conducts a series of experiments to investigate factors of datasets that influence monocular depth learning. The first set of experiments focuses on dataset depth characteristics, the second investigates with the texture. We shall modify our HCMUT-SynDE dataset to assess how these changes affect performance when fine-tuning on the NYUDepth-v2 benchmark. 
+
+% The second experimental setting involves introducing deep supervision loss into the training process. For both settings, we base our evaluation on two recent state-of-the-art models—Zoedepth \cite{bhat2023zoedepth} and DepthAnything \cite{yang2024depth}—which are built upon the DPT architecture (Figure~\ref{fig:dpt-arc}). This shared foundation enables us to achieve more consistent and comparable results across experiments.
+
+% \begin{figure}
+%     \centering
+%     \includegraphics[width=0.75\linewidth]{experiments/images/experiments-overview.png}
+%     \caption{Overview of our experiments}
+%     \label{fig:experiment-overview}
+% \end{figure}
+
+
+% \section{Influence of Depth Dataset Characteristics}
+
+\section{Dataset depth distribution}
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/images/our_data_depth_dist.png}
+        \caption{Depth range distribution on our HCMUT-SynDE}
+        \label{fig:depth-config-our-data}
+    \end{subfigure}
+    \hspace{0.02\linewidth}
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/images/nyu_train_set_depth_dist.png}
+        \caption{Depth range distribution on NYUDepth v2 \cite{silberman2012indoor} }
+        \label{fig:example-depth}
+    \end{subfigure}
+
+    \caption{Depth distribution comparison}
+    \label{fig:depth-config-nyu}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \begin{adjustbox}{width=\textwidth}
+    \begin{tabular}{lcccccc}
+        \toprule
+        \textbf{Model} & $\boldsymbol{\delta_1 \uparrow}$ & $\boldsymbol{\delta_2 \uparrow}$ & $\boldsymbol{\delta_3 \uparrow}$ & \textbf{AbsRel $\downarrow$} & \textbf{RMSE $\downarrow$} & \textbf{log10 $\downarrow$} \\
+        \midrule
+        % ZoeDepth (zero-shot) & \textbf{0.954} & \textbf{0.995} & \textbf{0.999} & \textbf{0.075} & \textbf{0.270} & \textbf{0.032} \\
+        % ZoeDepth (Right Shift 1 std, zero-shot w/ scale) & 0.558 & 0.876 & 0.980 & 0.208 & 0.663 & 0.101 \\
+        % ZoeDepth (Right Shift 2 std, zero-shot w/ scale) & 0.562 & 0.888 & 0.981 & 0.210 & 0.686 & 0.099 \\\
+        ZoeDepth (Ours-Overlap $\rightarrow$ NYUDepth-v2) & 0.952 & 0.995 & 0.999 & 0.077 & 0.278 & 0.033 \\
+        ZoeDepth (Ours-RS1std $\rightarrow$ NYUDepth-v2) & 0.942 & 0.994 & 0.999 & 0.086 & 0.314 & 0.037 \\
+        ZoeDepth (Ours-RS2std $\rightarrow$ NYUDepth-v2) & 0.949 & 0.994 & 0.999 & 0.078 & 0.278 & 0.034 \\
+        \midrule
+        % AdaBins (zero-shot) & 0.903 & 0.984 & 0.997 & 0.103 & 0.364 & 0.044 \\
+        % AdaBins (Right Shift 1std, zero-shot w/ scale) & 0.145 & 0.273 & 0.372 & 0.505 & 1.999 & 0.508 \\
+        AdaBins (Ours-Overlap $\rightarrow$ NYUDepth-v2) & 0.889 & 0.982 & 0.997 & 0.092 & 0.378 & 0.046 \\
+        AdaBins (Ours-RS1std $\rightarrow$ NYUDepth-v2) & 0.818 & 0.960 & 0.989 & 0.142 & 0.471 & 0.059 \\
+        \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+    \caption{Quantitative evaluation results on NYUDepth-v2 dataset (Ablation study on depth distribution).}
+    \label{table:ablation-depth-distribution}
+\end{table}
+
+Figure~\ref{fig:depth-config-nyu} illustrates the depth distribution of our HCMUT-SynDE dataset in comparison to the NYUDepth-v2 dataset. Both distributions span the same depth range (0–10,000mm) and exhibit a slight right skew, following normal distribution. The standard deviations are 1,457.22mm for NYUDepth-v2 and 1,539.32mm for HCMUT-SynDE, indicating similar variance.
+
+To evaluate how depth distribution influences model performance, we conduct an ablation study using two base models: ZoeDepth \cite{bhat2023zoedepth} and AdaBins \cite{bhat2021adabins}. As shown in Table~\ref{table:ablation-depth-distribution}, both models achieve their best performance when pre-trained on our overlap distribution, which closely aligns with NYUDepth-v2, and then fine-tuned on the NYUDepth-v2 benchmark.
+
+For ZoeDepth, we further tested two variants of our synthetic dataset where the depth distribution was shifted to the right by one and two standard deviations, respectively. Our hypothesis was that increasing the deviation between the pre-training and fine-tuning depth distributions would negatively affect performance. As expected, the overlap version (i.e., matching NYUDepth-v2’s distribution) achieved the best $\delta_1$ score of 0.952. The 1-std shift and 2-std shift variants saw minor performance drops, with $\delta_1 = 0.942$ and 0.949, respectively. Interestingly, the difference between the 1-std and 2-std shifts is minimal (0.007), which was not significant enough to confirm a direct correlation between the degree of shift and performance drop.
+
+In contrast, AdaBins shows a more noticeable performance drop under the right-shifted condition. The overlap version scored 0.889 in $\delta_1$, while the 1-std shift version dropped significantly to 0.818, a clear 0.071 gap. This highlights AdaBins’ greater sensitivity to changes in depth distribution during pre-training.
+
+This ablation study shows that distribution alignment between synthetic and real-world datasets plays a critical role in model performance. The overlap version of our synthetic dataset offers the best compatibility, leading to superior performance post-finetuning. For shifted versions, while performance declined, the variations were too minor to suggest a consistent correlation with distribution shift.
+
+\section{Dataset texture}
+
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/images/our_data_nyu_texture_test_hist.png}
+        \caption{Our data with texture from NYUDepth v2 test set color histogram}
+        \label{fig:texture-config-our-data}
+    \end{subfigure}
+    \hspace{0.02\linewidth}
+    \begin{subfigure}[b]{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{experiments/images/nyu_test_col_hist.png}
+        \caption{NYUDepth v2 \cite{silberman2012indoor} test set color histogram}
+        \label{fig:texture-config-nyu}
+    \end{subfigure}
+
+    \caption{Texture distribution comparasion}
+    \label{fig:texture-config}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \begin{adjustbox}{width=\textwidth}
+    \begin{tabular}{lcccccc}
+        \toprule
+        \textbf{Model} & $\boldsymbol{\delta_1 \uparrow}$ & $\boldsymbol{\delta_2 \uparrow}$ & $\boldsymbol{\delta_3 \uparrow}$ & \textbf{AbsRel $\downarrow$} & \textbf{RMSE $\downarrow$} & \textbf{log10 $\downarrow$} \\
+        \midrule
+        % ZoeDepth (MiDaS pretrained - Ours v4.3, zero-shot) & 0.954 & 0.995 & 0.999 & 0.075 & 0.270 & 0.032 \\
+        % ZoeDepth (MiDaS pretrained - Texture Train, zero-shot) & 0.385 & 0.681 & 0.852 & 0.365 & 1.178 & 0.157 \\
+        % ZoeDepth (MiDaS pretrained - Texture Test, zero-shot) & 0.373 & 0.656 & 0.843 & 0.339 & 1.220 & 0.163 \\
+        ZoeDepth (Ours $\rightarrow$ NYUDepth-v2) & 0.952 & 0.995 & 0.999 & 0.077 & 0.278 & 0.033 \\
+        ZoeDepth (Texture Train $\rightarrow$ NYUDepth-v2) & 0.924 & 0.990 & 0.998 & 0.089 & 0.339 & 0.039 \\
+        ZoeDepth (Texture Test $\rightarrow$ NYUDepth-v2) & 0.954 & 0.995 & 0.999 & 0.075 & 0.271 & 0.033 \\
+        \midrule
+        % AdaBins (Ours v4.3, zero-shot) & 0.903 & 0.984 & 0.997 & 0.103 & 0.364 & 0.044 \\
+        % AdaBins (Texture Test, zero-shot) & 0.044 & 0.105 & 0.191 & 2.262 & 4.693 & 0.474 \\
+        AdaBins (Ours $\rightarrow$ NYUDepth-v2) & 0.889 & 0.982 & 0.996 & 0.109 & 0.378 & 0.046 \\
+        AdaBins (Texture Test $\rightarrow$ NYUDepth-v2) & 0.842 & 0.966 & 0.991 & 0.135 & 0.438 & 0.055 \\
+        \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+    \caption{Quantitative evaluation results on NYUDepth-v2 dataset (Ablation study on different textures).}
+    \label{table:ablation-nyuv2-textures}
+\end{table}
+
+We observed that besides depth distribution, color distribution also contributes to model performance. To enhance this, we applied our data augmentation technique (Section 5.1.2) by mapping textures from the NYUDepth-v2 dataset onto all scenes and objects in our synthetic data. As shown in Figure~\ref{fig:texture-config}, this method aligns the color distribution of our data closely with NYUDepth-v2.
+
+Table~\ref{table:ablation-nyuv2-textures} shows an ablation study evaluating how different texture configurations affect model accuracy after fine-tuning on NYUDepth-v2. We initially expected that textures from the NYU training set would outperform our original textures due to better domain alignment, and that using test-set textures would further improve performance thanks to higher visual similarity with the evaluation data.
+
+For ZoeDepth, the best result is achieved with test-set textures ($\delta_1 = 0.954$), followed closely by our original textures ($\delta_1 = 0.952$), and lastly the train-set textures ($\delta_1 = 0.924$). The small gap between test-set and original textures (only 0.002) suggests minimal improvement, while the drop with train-set textures (0.028 lower than test-set) indicates that using NYU textures does not consistently yield better performance.
+
+For AdaBins, the model trained with original textures achieves a significantly higher $\delta_1$ score (0.889) than the version using test-set textures (0.842), showing a notable 0.047 gap. This reinforces the observation that higher visual similarity with the test domain doesn’t necessarily improve results, and may in fact hurt generalization.
+
+In summary, this study suggests that texture and color distribution have a limited impact on model performance in our setting.
+
+\section{Workload}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|l|p{10cm}|}
+\hline
+\textbf{Member in charge} & \textbf{Task} \\
+\hline
+\multirow{5}{*}{Le Trong Duc} 
+& 1. Research related work on depth estimation \\
+& 2. Generate data and ensure data quality \\
+& 3. Conduct exploratory data analysis \\
+& 4. Configure and train ZoeDepth \\
+& 5. Write and finalize thesis \\
+\hline
+\multirow{5}{*}{Mai Ton Dang Khanh} 
+& 1. Review literature on Computer Graphics \\
+& 2. Research related work on segmentation \\
+& 3. Develop data generation tools \\
+& 4. Train and optimize models \\
+& 5. Write and finalize thesis \\
+\hline
+\multirow{5}{*}{Cao Chanh Tri} 
+& 1. Research related work on depth estimation \\
+& 2. Train and optimize DepthAnything model \\
+& 3. Design model architecture \\
+& 4. Analyze results \\
+& 5. Write and finalize thesis \\
+\hline
+\end{tabular}
+\caption{Task Distribution Table}
+\label{tab:task-distribution}
+\end{table}

@@ -1,0 +1,40 @@
+\section{SceneNet RGB-D: Can 5M Synthetic Images
+Beat Generic ImageNet Pre-training on Indoor Segmentation?}
+
+\subsection{Contributions}
+
+SceneNet \cite{mccormac2017scenenet} is a synthetic dataset designed for scene understanding tasks such as semantic segmentation, instance segmentation, and object detection. It offers accurate pixel-level ground truth and includes features to increase dataset diversity, like random layouts, textures, and lighting. Pre-training on SceneNet RGB-D leads to better performance than ImageNet, especially when using depth data. This shows the value of synthetic, task-specific datasets for scene understanding tasks.
+
+\subsection{Method}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{related-work/images/scenet-pipeline.png}
+    \caption{SceneNet dataset generation pipeline \cite{mccormac2017scenenet}}
+    \label{fig:scenenet-pipeline}
+\end{figure}
+
+% First, they use Chrono Engine to get metrically scaled SceneNet objects as the input, and return a random generated scene
+% Depth is rendered as the first ray intersection euclidean distance, and instance labels are obtained by assigning indices to each object and rendering these.
+
+\textbf{Step 1: Generating Random Scenes with Physics}
+
+To create realistic scenes, objects are sampled based on the object category distribution from the SUN RGB-D \cite{song2015sun} dataset. This helps ensure that each scene contains relevant objects in the right context (for example, a sink is more suitable in a bathroom than a microwave). The authors use a physics engine, Project Chrono, to simulate how objects interact in 3D space. Each object is randomly placed within the scene’s axis-aligned bounding box. They also apply an offset to the center of gravity to improve realism. The final arrangement avoids physically impossible setups, such as floating objects or overlapping items.
+
+\textbf{Step 2: Generating Random Trajectories}
+
+Instead of relying on SLAM-based systems, which often require human input and limit dataset scalability, SceneNet simulates camera motion using physics. Two virtual bodies are defined: one represents the camera position, and the other is the point it looks at. This setup mimics a person observing random points in a scene. Together, they define the full camera coordinate system. Depth images are rendered using OpenGL’s z-buffer, which also handles object collisions within the scene.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\linewidth]{related-work/images/scenet-trajectories.png}
+\caption{Example camera and look-at trajectory through a synthetic scene}
+\label{fig:scenenet-trajectories}
+\end{figure}
+
+\textbf{Step 3: Rendering Photorealistic RGB Frames}
+
+For rendering, the authors use a modified version of the Opposite Renderer. By using NVIDIA’s OptiX framework, rendering is performed on the GPU, making use of its parallel computing power. To improve realism, photon mapping is applied. This technique simulates complex lighting effects such as indirect illumination and color bleeding, helping the synthetic images look more natural and beneficial for training deep learning models.
+
+\subsection{Analysis}
+
+SceneNet provides a strong example of how high-quality synthetic datasets can support real-world computer vision tasks. Its physically realistic layouts, random camera trajectories, and photorealistic rendering contribute to the diversity and realism of the data. The dataset allows for continuous generation of new training examples, which can help address the current weaknesses of a model during training. Results show that CNNs trained from scratch on synthetic RGB data can outperform those pre-trained on ImageNet, especially when depth information is included. This highlights the flexibility of synthetic datasets in offering multiple data modalities.

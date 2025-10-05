@@ -1,0 +1,93 @@
+\section{Datasets}
+In this section, we focus on datasets that provide both depth and segmentation as ground truth. Specifically, we consider the NYUDepth v2 dataset \cite{silberman2012indoor} and our own dataset, HCMUT-SynDE.
+
+\subsection{NYUDepth-v2}
+
+% NYUDepth-v2 \cite{silberman2012indoor} is a metric indoor dataset for MDE, provided by Silberman et al. at New York University. It consists of video sequences captured in various indoor scenes using both RGB and depth cameras from the Microsoft Kinect. The dataset includes 407,024 raw RGB-D image pairs from 464 diverse indoor scenes, with depth values ranging from 0.1m to 10m. However, most of the raw data is sparse, with only 1,449 RGB-D pairs being densely labeled. These 1,449 samples also come with its multiclass labels, which have up to 894 labels. Later works \cite{couprie2013indoor} \cite{mccormac2017scenenet} define a standard to map 894 labels to only 40 labels, and from those 40 labels to 13 labels. Many works have followed up with the 40 labels standard, like \cite{jia2024geminifusion} and \cite{taghavi2024swinmtl}. Our choice is to follow the 13 labels version, This choice comes from we also built HCMUT-SynDE based on these 13 labels, because the object model labels process is done manually. 
+
+% Many depth estimation works nowadays use the Eigen split benchmark \cite{eigen2014depth}, which is a subset of the raw dataset, where the depth is sparse and does not support semantic labels. The official train test split of train and test sizes is 24231 and 654. All samples are at resolution $640 \times 480$, and stored in PNG format.
+
+NYUDepth-v2 \cite{silberman2012indoor} is a widely used metric indoor dataset for MDE, provided by Silberman et al. at New York University. It contains 407,024 raw RGB-D image pairs captured using Microsoft Kinect in 464 diverse indoor scenes, with depth values ranging from 0.1m to 10m. However, only 1,449 of these samples are densely labeled and include semantic annotations with up to 894 class labels. Subsequent works \cite{couprie2013indoor, mccormac2017scenenet} introduced a standard label mapping—from 894 to 40, and then to 13 semantic classes. Many recent studies \cite{jia2024geminifusion, taghavi2024swinmtl} adopt the 40-class setting, while we use the 13-class version to align with our manually labeled HCMUT-SynDE dataset. For benchmarking, many depth estimation methods rely on the Eigen split \cite{eigen2014depth}, a subset of the raw dataset containing sparse depth maps without semantic labels. The official split includes 24,231 training and 654 testing samples, all at a resolution of $640 \times 480$ and stored in PNG format. Some data samples are visualized in \ref{fig:nyu-samples}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{dataset-metric/images/nyu-sample.png}
+    \caption[Samples from NYUDepth-v2.]{\textbf{Samples from NYUDepth-v2 \cite{silberman2012indoor}.} Each row corresponds to 2 samples. Each sample consists of an RGB image, a ground-truth depth map, and a segmentation label, arranged from left to right.}
+    \label{fig:nyu-samples}
+    \vspace{10px}
+\end{figure}
+
+\subsection{HCMUT-SynDE}
+
+% HCMUT-SynDE is our OpenGL-based synthetic dataset specifically designed for MDE. It is structured into a training set and two distinct test sets: an in-domain test set and an out-of-domain test set, facilitating a comprehensive evaluation of model generalization. The training set consists of 52,500 pairs of RGB images and their corresponding ground truth depth maps, generated from 35 indoor 3D scenes populated with objects sourced from Google Scan Object (GSO). The in-domain test set comprises 1,750 RGB images derived from the same 3D scenes as the training set; however, due to randomized scene configurations, all images remain unique and distinct from those in the training set. The out-of-domain test set, on the other hand, consists of 250 RGB images from five entirely different 3D scenes that are not present in the training set. All rgb, depth and segmentation are stored in PNG image format. Depth values are encoded using the uint16 value range, while rgb and segmentation masks are stored using the uint8 value range. Our dataset depth values range from $1 \times 10^{-3}$ m to $10$ m. Unlike real-world datasets such as NYUv2 and KITTI, which suffer from sensor-induced noise and depth accuracy limitations, HCMUT-SynDE offers noise-free, high-resolution depth annotations.
+
+HCMUT-SynDE is an OpenGL-based synthetic dataset designed for MDE and segmentation. It is structured into a training set and two distinct test sets (set 1 \& 2). The training set consists of 54,000 pairs of RGB images and their corresponding ground truth depth maps, generated from 36 indoor 3D scenes populated with objects sourced from Google Scanned Objects (GSO) \cite{downs2022google}. The first test set comprises 1,800 RGB images derived from the same 3D scenes as the training set; however, due to randomized scene configurations, all images remain unique and distinct from those in the training set. On the other hand, the second test set consists of 250 RGB images from 5 entirely different 3D scenes that are not present in the training set. All RGB, depth, and segmentation are stored in PNG image format. Depth values are encoded using the uint16 value range, while RGB and segmentation masks are stored using the uint8 value range. Our dataset provides metric depth measurements ranging from $1 \times 10^{-3}$ m to $10$ m, ensuring precise depth estimation for various computer vision applications. Unlike real-world datasets such as NYUv2 and KITTI, which suffer from sensor-induced noise and depth accuracy limitations, HCMUT-SynDE offers noise-free, high-resolution depth annotations. Some samples of our dataset are shown in \ref{fig:HCMUT-SynDE-samples}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{dataset-metric/images/hcmut-synde-sample.png}
+    \caption[Samples from our HCMUT-SynDE dataset] {\textbf{Samples from our HCMUT-SynDE dataset.} Each row corresponds to 3 samples from a single scene. Each sample consists of an RGB image, a ground-truth depth map, and a segmentation label, arranged from left to right.}
+    \label{fig:HCMUT-SynDE-samples}
+    \vspace{10px}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{l|ccc}
+\toprule
+ & \textbf{\# samples}& \textbf{\# scenes}& \textbf{random objects} \\
+ \midrule
+\textbf{Train set} & 54,000 & 36 & \checkmark\\
+\textbf{Test set 1} & 1,800 & 36 & \\
+\textbf{Test set 2} & 250 & 5 & \\
+\bottomrule
+\end{tabular}
+\caption[]{HCMUT-SynDE set characteristics}
+\label{table:hcmut-synde-fig}
+\end{table}
+
+% \begin{table}[h]
+% \centering
+% \begin{tabular}{|l|c|c|c|c|c|}
+% \hline
+% \textbf{Dataset} & \textbf{Train} & \textbf{Test} & \textbf{Resolution} & \textbf{Type} & \textbf{Domain} \\
+% \hline
+% HCMUT-SynDE & 54,000 & Set1: 1,800 / Set2: 250 & 640$\times$480 & Virtual & Indoor \\
+% NYUDepth-v2~\cite{silberman2012indoor} & 24,231 & 654 & 640$\times$480 & Real & Indoor \\
+% KITTI ~\cite{Geiger2013IJRR} & 23,158 & 652 & 1242$\times$375 & Real & Outdoor \\
+% Vitual KITTI V2 ~\cite{cabon2020virtual} & 19,559 & 1,701 & 1242$\times$375 & Virtual & Outdoor \\
+% Hypersim ~\cite{roberts2021hypersim} & 59,543 & 7,690 & 1024$\times$768 & Virtual & Indoor \\
+% \hline
+% \end{tabular}
+% \caption{Comparison of depth estimation datasets.}
+% \label{tab:depth_datasets}
+% \end{table}
+
+
+
+% \begin{figure}[h]
+%     \centering
+%     \begin{subfigure}[b]{0.3\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{proposed-method/images/example-rgb.jpg}
+%         \caption{RGB Image}
+%         \label{fig:example-rgb}
+%     \end{subfigure}
+%     \hspace{0.02\linewidth}
+%     \begin{subfigure}[b]{0.3\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{proposed-method/images/example-depth.jpg}
+%         \caption{Depth Map}
+%         \label{fig:example-depth}
+%     \end{subfigure}
+%     \hspace{0.02\linewidth}
+%     \begin{subfigure}[b]{0.3\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{proposed-method/images/example-segment.jpg}
+%         \caption{Segmentation Mask}
+%         \label{fig:example-segment}
+%     \end{subfigure}
+
+%     \caption{Examples from our dataset.}
+%     \label{fig:example-our-dataset}
+% \end{figure}

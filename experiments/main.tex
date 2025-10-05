@@ -1,0 +1,12 @@
+\chapter{Experiments}
+% In this section, we evaluate the performance of depth estimation models through a series of experiments. First, we select two representative models to train and assess their ability to predict depth from monocular images. This allows us to compare the strengths and weaknesses of different approaches in a controlled setting.
+
+% Next, we benchmark a selection of models from related works using the KITTI and NYU-v2 datasets. These well-established datasets provide a reliable foundation for comparison. By evaluating models on both outdoor (KITTI) and indoor (NYU-v2) datasets, we aim to gain a comprehensive view of our model's performance across different environments and scene types.
+
+% Finally, we demonstrate the results of constructing depth maps from a 3D scene. While this part of the process is not fully completed, the goal is to showcase its feasibility and highlight the potential for future improvements.
+
+% Our team conducts a series of experiments, including evaluating which factors of a dataset affect depth learning and incorporating a new loss function. The dataset factor experiments will be conducted based on changing our data HCMUT-SynDE result, in which effect when fine-tuning the model on the NYUDepth v2 benchmark. The two factors being evaluated here are the depth distribution and the RGB texture. The second setting is to incorporate deep supervision loss into the training process. The choice of model here is based on the SOTA recent works, Zoedepth \cite{bhat2023zoedepth} and DepthAnything \cite{yang2024depth}, both of these model are based on DPT \ref{fig:dpt-arc}, which is important for us to achieve more consistent results.
+
+\input{experiments/setup}
+\input{experiments/nyu-results}
+\input{experiments/ablation}

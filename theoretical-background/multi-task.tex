@@ -1,0 +1,18 @@
+\section{Multi-task Learning \& Joint Learning}
+
+While the primary focus of this report is on joint learning techniques, it is important to acknowledge the close connection between joint learning and multi-task learning, as they often share similar goals and design principles.
+
+Multi-task learning (MTL) involves training a single model to perform multiple related tasks at the same time. For instance, one neural network might simultaneously learn to carry out object detection, semantic segmentation, and depth estimation. By sharing representations across tasks, multi-task learning can improve overall efficiency and help the model generalize better.
+
+Joint learning is a broader framework that includes multi-task learning as a special case. It refers to training multiple tasks or models together, often using shared data or representations. Unlike multi-task learning, which focuses on a single model handling several tasks, joint learning may involve separate models that interact, share knowledge, or support each other during training. Joint learning can include multi-task learning as a special case, but it also encompasses scenarios where different models collaborate or exchange information during training, not just a single model handling multiple tasks
+
+\begin{figure}[H]
+    \centering    
+    \includegraphics[width=0.6\linewidth]{theoretical-background/images/multi-seg.png}
+    \caption{The general model for MDE combined with semantic segmentation (adapts from \cite{ming2021deep})}
+    \label{fig:depth-segmentation}
+\end{figure}
+
+The framework combining MDE and segmentation, as shown in \ref{fig:depth-segmentation}, consists of a single encoder and two decoders for depth regression and semantic label prediction. This setup is typical of multi-task learning, where a single encoder handles feature extraction, while multiple decoder heads are used for different tasks. Moreover, the whole model is constrained by attention guidance from context information.
+
+The advantage of this approach is that the contextual information from semantic segmentation can enhance the final depth maps, helping to overcome issues like boundary errors. On the other hand, MTL presents challenges, particularly during training. Proper handling of gradients from both decoders during backpropagation is crucial, and balancing the loss function is necessary to ensure both tasks contribute appropriately to model updates.

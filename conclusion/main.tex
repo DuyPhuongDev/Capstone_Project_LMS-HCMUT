@@ -1,0 +1,36 @@
+\chapter{Conclusion}
+
+% In this thesis, we explored the joint-learning approach with the goal of creating an integrated system that combines multiple tasks to support and enhance each other, particularly depth estimation and segmentation. Our contributions include several proposals aimed at improving state-of-the-art models for monocular depth estimation, which we then extend to address the joint-learning problem. 
+
+% We introduce HCMUT-SynDE, a synthetic dataset generated using computer graphics, designed to address current limitations in depth estimation and segmentation datasets. Using two of the most recent SOTA models, ZoeDepth and Depth Anything, we proposed to apply deep supervision techniques and observed improvements in performance. Additionally, we extended the model architecture by adding extra layers to transform it from a single-task depth estimation model into a joint-learning model that outputs both depth and segmentation. Experimental results show that…
+
+\section{Achievements}
+
+We have explored a joint-learning approach with the following contributions:
+
+\begin{enumerate}
+\item We develop an OpenGL-based data generation tool and propose a new synthetic dataset, HCMUT-SynDE, which leverages computer graphics techniques while maintaining a certain level of realism.
+\item We conducted a survey of state-of-the-art approaches in Monocular Depth Estimation (MDE) and Semantic Segmentation using deep learning. Based on this, we introduce a new model, \textbf{D$S^2$Net}, which exploits the benefits of joint learning for both tasks.
+\end{enumerate}
+
+Experimental results demonstrate that pretraining with our dataset, combined with the proposed architecture, leads to improved performance on the NYUDepth v2 benchmark.
+
+\section{Limitations}
+
+\textbf{Application}. We have not yet implemented the integration between the data generation application and the model training pipeline. Our long-term goal is to establish an automated training loop in which the application continuously generates new synthetic data during training to enhance the model’s robustness and diversity.
+
+\textbf{Dataset}. The segmentation labels depend heavily on the structure of the 3D object model files. For instance, in some scenes, the floor, wall, and ceiling may be merged into a single object (e.g., a box), making it impossible to label them separately.
+Another issue lies in object augmentation. Currently, we cannot reliably handle cases where objects are meant to overlap with each other or with the scene.
+Furthermore, the realism of our synthetic images is limited, as we do not yet incorporate advanced rendering techniques such as ray tracing or complex lighting models.
+
+\textbf{Model}. Our proposed model has only been evaluated on two datasets and lacks generalization capabilities such as zero-shot learning.
+
+\textbf{Scope}. Initially, our goal was to jointly learn depth estimation, semantic segmentation, and object detection. However, we were unable to successfully integrate object detection into the framework.
+
+\section{Future works}
+The datasets can be improved by the numbers and the quality. The more suitable scenes, the better the ground truth. Learning to design 3D scenes or using specialized scene editors can greatly support this effort. Additionally, while initial attempts at integrating a physics engine have shown partial success, future work could focus on fully incorporating physics-based simulation to improve object interaction and realism.
+
+Another important direction is to integrate the data generation application directly into the model training pipeline, enabling continuous and diverse synthetic data creation during training.
+
+The zero-shot capability of \textbf{D$S^2$Net} remains underexplored. Further training and evaluation on diverse datasets may help improve its generalization and robustness across different domains.
+

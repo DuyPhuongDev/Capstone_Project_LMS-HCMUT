@@ -1,0 +1,436 @@
+\section{Model Architectures}
+For the Depth Estimation problem, the model typically takes an RGB image as input and predicts a depth map with the same resolution as the input image. Therefore, the UNet architecture is widely used for Depth Estimation tasks. It employs an Encoder to extract features from the input image and a Decoder, along with residual connections from the Encoder’s feature maps, to reconstruct the spatial resolution of the image.  
+
+The U-Net architecture \cite{ronneberger2015u} has been extensively studied and improved in line with advancements in pretrained Encoders, particularly those trained on the ImageNet dataset \cite{deng2009imagenet}. Here, we will discuss some of the feature extraction methods that are currently widely adopted by the research community.
+
+\subsection{CNN Based Models}
+% The ImageNet Large Scale Visual Recognition Challenge (ILSVRC) \cite{deng2009imagenet} is a renowned competition in the field of computer vision to promote the development of advanced image recognition algorithms.
+ Over the years, numerous groundbreaking convolutional neural network (CNN) architectures have been proposed through ImageNet challenge, including ResNet \cite{he2016deep}, MobileNet \cite{howard2017mobilenets}, and EfficientNet \cite{tan2019efficientnet}. More recently, ConvNeXt \cite{liu2022convnet} and ConvNeXt-V2 \cite{woo2023convnext} have been shown to challenge the dominance of Vision Transformers \cite{dosovitskiy2020image}. These CNN architectures serve as backbones for a wide range of computer vision tasks, including image classification, object detection, semantic segmentation, and even depth estimation.
+
+%%%%%%%%% RESNET %%%%%%%%%
+\subsubsection{ResNet Architecture}
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.6\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{theoretical-background//images/resnet-architecture.png}
+        \caption{ResNet Architecture}
+        \label{fig:resnet-architecture}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.35\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{theoretical-background//images/resnet-block.png}
+        \caption{ResNet building block}
+        \label{fig:resnet-block}
+    \end{subfigure}
+    \caption{ResNet Architecture \cite{he2016deep}}
+    \label{fig:Resnet}
+\end{figure}
+
+The ResNet architecture \cite{he2016deep}, proposed by Kaiming He et al. in 2016, marked a significant breakthrough in the field of deep learning. ResNet addressed one of the biggest challenges of the time: building deep networks that scale well with increasing complexity while avoiding the issue of \textbf{gradient vanishing}—a phenomenon where gradients become too small, making network training inefficient.
+
+ResNet's key innovation lies in its use of \textbf{skip connections} within CNN blocks, allowing input information to "bypass" one or more layers and directly connect to subsequent layers. This approach helps preserve gradients across layers, enabling the training of extremely deep and complex networks while maintaining stability and efficiency. Figure \ref{fig:Resnet} depicts the ResNet architecture and one basic building block of ResNet.
+
+The skip connection operation can be mathematically modeled as following:
+\begin{equation}
+    y=\mathcal F(x,\{Wi\})+x
+\end{equation}
+where $x$, $y$ are input tensor and output tensor of the residual block, $\mathcal F(x,\{Wi\})$ represents a residual function (convolution, batch normalization, and activation function), and $+$ is element-wise addition.
+ 
+%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%% EffcientNet %%%%%%%%%
+\subsubsection{EfficientNet Architecture}
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{1\linewidth}
+        \centering
+        \includegraphics[width=0.9\linewidth]{theoretical-background//images/efficientnet-architecture.png}
+        \caption{EfficientNet Compound Scaling}
+        \label{fig:efficientnet-architecture}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{1\linewidth}
+        \centering
+        \includegraphics[angle=-90, scale=0.5]{theoretical-background//images/efficientnet-block.png}
+        \caption{MBConv: EfficientNet basic building block}
+        \label{fig:resnet-block}
+    \end{subfigure}
+    \caption{EfficientNet \cite{tan2019efficientnet}}
+    \label{fig:EfficientNet}
+\end{figure}
+The EfficientNet architecture \cite{tan2019efficientnet}, proposed by Mingxing Tan and Quoc V. Le in 2019, represents a significant advancement in the design of CNNs by introducing a systematic and principled method for scaling deep learning models. Unlike traditional approaches that arbitrarily scale network dimensions such as depth, width, or resolution, EfficientNet employs a compound scaling method to optimize all three dimensions simultaneously. This innovation allows EfficientNet to achieve state-of-the-art performance on various image recognition tasks while being computationally efficient.
+
+EfficientNet incorporates several architectural improvements in its MBConv building block, including:
+\begin{itemize}
+    \item Depthwise-Separable Convolutions: reduce the number of parameters and computational cost by replace a standard convolution into depthwise and pointwise convolutions. The depthwise separable convolution can be expressed as:
+    \begin{equation}
+        Y = P *_{1} (D * X) 
+    \end{equation}
+    Where: \(X \in \mathbb{R}^{H \times W \times C_{in}}\) is the input tensor with height \(H\), width \(W\), and \(C_{in}\) channels; \(D * X\) denotes the depthwise convolution operation with \(D\) as the depthwise filters (one per input channel); \(*_1\) represents the pointwise convolution (a \(1 \times 1\) convolution) using \(P\) as the pointwise filters; and \(Y \in \mathbb{R}^{H' \times W' \times C_{out}}\) is the output tensor with height \(H'\), width \(W'\), and \(C_{out}\) channels.
+
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.5\linewidth]{theoretical-background//images/depthwise-seperable-convolution.png}
+    \caption{Illustration of Depthwise-Separable Convolutions (image taken from \cite{sultonov2022mixer})}
+    \label{fig:depthwise-separable-conv}
+\end{figure}
+
+\begin{itemize}
+
+\item Squeeze-and-Excitation (SE) Blocks: The very beginning of attention mechanism using CNNs. Given a feature map tensor, SE Block performs Squeezing to collect global information by employing a Global Average Pooling (GAP) layer; the feature vector is now being Excited by 2 Fully Connected layers with ReLU and Sigmoid activation functions, responsible for producing attention mechanism over the channel dimension.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\linewidth]{theoretical-background//images/SE-module.png}
+    \caption{Squeeze-and-Excitation Block}
+    \label{fig:se-block}
+\end{figure}
+
+    % The attention \( g(x) \) is formulated as follows:
+    
+    % \[
+    % g(x) = \sigma \left( W_2 \delta \left( W_1 \text{GAP}(x) \right) \right)
+    % \]
+
+    % The output feature maps are computed as:
+    % \[
+    % \hat{x} = g(x) \times x
+    % \]
+    
+    % Where:
+    % \begin{itemize}
+    %     \item $x$: The input feature map.
+    %     \item  $\hat{x}$: The output feature map.
+    %     \item \(\text{GAP}\): Global Average Pooling operation.
+    %     \item \(W_1 \in \mathbb{R}^{(C / r) \times C}\): Weight matrix of the first fully connected layer.
+    %     \item \(\delta\): Activation function (e.g. ReLU).
+    %     \item \(W_2 \in \mathbb{R}^{C \times (C / r)}\): Weight matrix of the second fully connected layer (\(\text{Linear}_2\)).
+    %     \item \(\sigma\): Sigmoid activation function.
+    % \end{itemize}
+
+    The attention \( g(x) \) and the output feature map \(\hat{x}\) are formulated as:
+    \begin{equation}
+    \begin{aligned}
+        \begin{split}
+            g(x) &= \sigma \left( W_2 \delta \left( W_1 \text{GAP}(x) \right) \right) \\
+            \hat{x} &= g(x) \times x
+        \end{split}
+    \end{aligned}
+    \end{equation}
+    % \begin{equation}
+    % \end{equation}
+    where \(x\) is the input feature map, and \(\text{GAP}\) denotes the Global Average Pooling operation. Here, \(W_1 \in \mathbb{R}^{(C / r) \times C}\) and \(W_2 \in \mathbb{R}^{C \times (C / r)}\) are the weight matrices of the first and second fully connected layers, respectively; \(\delta\) is an activation function like ReLU, and \(\sigma\) is the sigmoid activation function.
+
+
+\end{itemize}
+
+\begin{itemize}
+    \item Swish Activation Function: The Swish activation function $f(x)=x\cdot \text{sigmoid}(x)$ is used to improve gradient flow instead of traditional ReLU activation.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%
+
+\subsubsection{ConvNeXt and ConvNeXt-V2 Architectures}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.6\linewidth]{theoretical-background//images/convnext-v1-block.png}
+    \caption{Comparison between Swin Transformer, ResNet, and ConvNeXt basic building block \cite{liu2022convnet}}
+    \label{fig:convnext-v1-block}
+\end{figure}
+
+With a question in mind: "how to modernize the ResNet standard architecture toward the design of a Vision Transformer", in 2022, Liu et al. proposed a modern reinterpretation of CNN-based architecture ConvNeXt \cite{liu2022convnet} that can achieve competitive performance with state-of-the-art ViTs while retaining the computational efficiency and inductive biases inherent to convolutional operations. Building upon this foundation, proposed by Woo et al. in 2023, ConvNeXt-V2 \cite{woo2023convnext} further refines these ideas with more architecture engineering techniques.
+
+As shown in Figure \ref{fig:convnext-v1-block}, ConvNeXt basic building block replaces standard convolutions with Depthwise-Separable Convolutions, similar to EfficientNet \cite{tan2019efficientnet} and MobileNet \cite{howard2017mobilenets}, combining with a large kernel size to increase the model's receptive field, enabling the model to capture the global context, mimicking the behavior of attention mechanisms in ViTs.
+
+Both ConvNeXt and ConvNeXt-V2 blocks replace Batch Normalization (BN) with Layer Normalization (LN) - normalize features along the channel dimension; and GELU activation function instead ReLU.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[scale = 0.2]{theoretical-background//images/LayerNorm.png}
+    \caption{Batch Normalization vs Layer Normalization}
+    \label{fig:layer-norm}
+\end{figure}
+
+Figure \ref{fig:layer-norm} illustrates the difference between Batch Normalization and Layer Normalization of a tensor in the normalized dimension. The mean and standard deviation of the activations in layer \( l \) are computed as:
+
+\begin{equation}
+    \begin{split}
+    \mu^l &= \frac{1}{H} \sum_{i=1}^H a_i^l
+    \\
+    \sigma^l &= \sqrt{\frac{1}{H} \sum_{i=1}^H \left( a_i^l - \mu^l \right)^2}  
+    \end{split}
+\end{equation}
+
+where \( H \) is the number of hidden units, \( a_i^l \) is the activation value of the \( i \)-th hidden unit, \( \mu^l \) represents the mean of the activations, and \( \sigma^l \) is their standard deviation.
+
+The difference between a ConvNeXt-V1 and ConvNeXt-V2 basic building block is illustrated in Figure \ref{fig:convnext-v1-vs-v2}, with a Global Response Normalization layer \ref{fig:grn} added after GELU activation function to address feature collapse behaviour in ConvNeXt-V1 design and promote the feature diversity.
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.4\linewidth]{theoretical-background//images/convnext-v1-vs-v2.png}
+%     \caption{Comparison of ConvNeXt-V1 and ConvNeXt-V2 basic building block \cite{woo2023convnext}}
+%     \label{fig:convnext-v1-vs-v2}
+% \end{figure}
+
+% \begin{figure}[htbp]
+%     \centering
+%     \includegraphics[width=0.75\linewidth]{theoretical-background/images/GRN.png}
+%     \caption{Global Response Normalization (GRN)}
+%     \label{fig:grn}
+% \end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{1\linewidth}
+        \centering
+        \includegraphics[width=0.5\linewidth]{theoretical-background/images/convnext-v1-vs-v2.png}
+        \caption{Comparison of ConvNeXt-V1 and ConvNeXt-V2 basic building block \cite{woo2023convnext}.}
+        \label{fig:convnext-v1-vs-v2}
+    \end{subfigure}
+    \vfill
+    \begin{subfigure}{1\linewidth}
+        \centering
+        \includegraphics[width=0.7\linewidth]{theoretical-background/images/GRN.png}
+        \caption{Global Response Normalization (GRN).}
+        \label{fig:grn}
+    \end{subfigure}
+    \caption{Differences between ConvNeXt-V1 and ConvNeXt-V2 basic building block.}
+    \label{fig:combined-subfigures}
+\end{figure}
+
+% The GRN works as follow: given an input tensor \( X \), compute the L2 norm \( g(X) \) of the  along the spatial dimensions \( H \) and \( W \):  
+% \[
+% g(X) = \|X\|_2 = \sqrt{\sum_{h=1}^H \sum_{w=1}^W X_{n,h,w,c}^2}, \quad \forall c \in \{1, \dots, C\}.
+% \]
+
+% Here, \( g(X) \in \mathbb{R}^{N \times 1 \times 1 \times C} \).
+
+% Normalize \( g(X) \) across the channels \( C \) using standard divisive normalization:  
+% \[
+% \mathcal{N}(g(X)) = \frac{g(X)}{\frac{1}{C} \sum_{c=1}^C g(X)_c + \epsilon},
+% \]  
+% where \( \epsilon \) is a small constant (e.g., \( \epsilon = 10^{-6} \)) to avoid division by zero.
+
+% Here, \( \mathcal{N}(g(X)) \in \mathbb{R}^{N \times 1 \times 1 \times C} \).
+
+% The input tensor \( X \) is calibrated using the normalized feature scores \( \mathcal{N}(g(X)) \):  
+% \[
+% X' = X + \gamma \cdot (X \cdot \mathcal{N}(g(X))) + \beta,
+% \]  
+% where \( \gamma \) and \( \beta \) are learnable affine transformation parameters (scalars or vectors of size \( C \)).
+
+% Here:
+% - \( X \in \mathbb{R}^{N \times H \times W \times C} \),
+% - \( X' \in \mathbb{R}^{N \times H \times W \times C} \) is the output.
+
+The GRN operates on an input tensor \( X \in \mathbb{R}^{N \times H \times W \times C} \) by first computing the L2 norm \( g(X) \) across spatial dimensions \( H \) and \( W \) for each channel \( c \), given by:
+
+\begin{equation}
+    g(X) = \sqrt{\sum_{h=1}^H \sum_{w=1}^W X_{n,h,w,c}^2}.
+\end{equation}
+
+This results in \( g(X) \in \mathbb{R}^{N \times 1 \times 1 \times C} \). The norm \( g(X) \) is normalized across channels \( C \) using divisive normalization:
+
+\begin{equation}
+    \mathcal{N}(g(X)) = \frac{g(X)}{\frac{1}{C} \sum_{c=1}^C g(X)_c + \epsilon},
+\end{equation}
+
+where \( \epsilon \) is a small constant to prevent division by zero. The normalized scores \( \mathcal{N}(g(X)) \in \mathbb{R}^{N \times 1 \times 1 \times C} \) are then used to calibrate \( X \) as:
+
+\begin{equation}
+    X' = X + \gamma \cdot (X \cdot \mathcal{N}(g(X))) + \beta,
+\end{equation}
+
+where \( \gamma \) and \( \beta \) are learnable parameters. The output tensor \( X' \) has the same shape as the input, \( X' \in \mathbb{R}^{N \times H \times W \times C} \).
+
+
+
+
+
+
+
+
+
+
+
+
+
+% \paragraph*{Generalized Response Normalization (GRN) works as follow}
+
+% \paragraph*{Step 1: Compute the \( \ell_2 \)-Norm of the Input Tensor}
+
+% Given an input tensor \( X \in \mathbb{R}^{N \times H \times W \times C} \), the \( \ell_2 \)-norm along the spatial dimensions \( H \) and \( W \) is calculated as:
+% \[
+% g(X) = \|X\|_2 = \sqrt{\sum_{h=1}^H \sum_{w=1}^W X_{n,h,w,c}^2}, \quad \forall c \in \{1, \dots, C\}.
+% \]
+% Here, \( g(X) \in \mathbb{R}^{N \times 1 \times 1 \times C} \), and the summation is performed over the spatial dimensions \( H \) and \( W \) for each channel \( c \).
+
+% \paragraph*{Step 2: Channel-Wise Normalization Using Divisive Normalization}
+
+% The computed norm \( g(X) \) is normalized across the channels \( C \) using standard divisive normalization. The normalization is defined as:
+% \[
+% \mathcal{N}(g(X)) = \frac{g(X)}{\frac{1}{C} \sum_{c=1}^C g(X)_c + \epsilon},
+% \]
+% where:
+% \begin{itemize}
+%     \item \( \epsilon \): a small constant (e.g., \( \epsilon = 10^{-6} \)) to prevent division by zero,
+%     \item \( \mathcal{N}(g(X)) \in \mathbb{R}^{N \times 1 \times 1 \times C} \),
+%     \item The summation \( \sum_{c=1}^C g(X)_c \) is performed over all channels.
+% \end{itemize}
+
+% \paragraph*{Step 3: Calibrate the Input Tensor Using Normalized Scores}
+
+% The input tensor \( X \) is recalibrated using the normalized feature scores \( \mathcal{N}(g(X)) \). The recalibrated tensor \( X' \) is defined as:
+% \[
+% X' = X + \gamma \cdot (X \cdot \mathcal{N}(g(X))) + \beta,
+% \]
+% where:
+% \begin{itemize}
+%     \item \( \gamma \) and \( \beta \): learnable affine transformation parameters (either scalars or vectors of size \( C \)),
+%     \item \( X' \in \mathbb{R}^{N \times H \times W \times C} \): the output tensor,
+%     \item \( \cdot \): element-wise multiplication.
+% \end{itemize}
+
+\subsection{Transformer Based Models}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{related-work//images/transformer-architecture.png}
+    \caption{Transformer Architecture proposed by Vaswani et al. in 2017 \cite{vaswani2017attention}}
+    \label{fig:transformer-architecture}
+\end{figure}
+
+In recent years, with the explosion of Transformer models across various fields of Artificial Intelligence, from NLP to LLMs, the trend has also expanded into the field of Computer Vision. In 2017, the paper \textit{"Attention Is All You Need"} \cite{vaswani2017attention} by Vaswani et al. introduced the Transformer architecture for machine translation task, which has since become the foundation for the next generation of AI models. Below, we will briefly summarize the key highlights of the Transformer architecture and its adaptation in computer vision through Vision Transformer and Swin Transformer.
+
+
+\subsubsection{Attention in Transformer Architecture}
+
+\noindent \textbf{Self Attention Mechanism}
+% Cơ chế Self Attention là điều cốt lõi tạo nên mô hình Transformer.  Ý tưởng đặc biệt đằng sau cơ chế này là nó có khả năng ghi nhớ và chú ý vào một phần nào đó của dữ liệu đầu vào. Với một chuỗi các phần tử, cơ chế self-attention sẽ ước lượng mức độ liên quan tới nhau của một phần tử so với tất cả các phần tử còn lại, nói cách khác self-attention dùng để tính trọng số cho mỗi phần tử trong chuỗi dựa trên thông tin toàn cục của toàn bộ chuỗi đó. Cụ thể, với chuỗi đầu vào $X \in \mathbb{R}^{n \times d}$ gồm $n$ phần tử, với mỗi phần tử biểu diễn bằng một vector đặc trưng có kích thước $d$, self-attention sẽ xác định mối liên kết giữa các phần tử để mã hóa toàn bộ chuỗi thành một thông tin ngữ cảnh tổng quát. Quá trình này dựa trên ba vector chính là Query (Q) đại diện cho vector truy vấn, Key (K) biểu diễn cho vector khoá, và Value (V) biểu diễn vector giá trị. Các vector này đóng vai trò tương tự như trong một hệ thống tìm kiếm dữ liệu: hệ thống so sánh vector Query với tập hợp Keys để xác định độ phù hợp và trả về các giá trị tương ứng từ Values. Quá trình này được thực hiện thông qua cơ chế Scaled Dot-Product Attention. Giá trị đầu ra của self-attention là tổng có trọng số các vector Value, trong đó trọng số của mỗi Value được tính bằng một hàm giữa 2 vector Key và Query. Các vector Query, Key, Value được tính từ giá trị đầu vào X bằng 3 ma trận trọng số tương ứng $W^Q \in \mathbb{R}^{d \times d_q}$, $W^K \in \mathbb{R}^{d \times d_k}$, $W^V \in \mathbb{R}^{d \times d_v}$, trong đó $d_q = d_k$. 
+
+% Từ đó ta có:
+% \[
+% Q = XW^Q, \quad K = XW^K, \quad V = XW^V
+% \]
+
+% Và đầu ra được tính dựa trên công thức như sau:
+% \[
+% \text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_q}}\right)V
+% \]
+
+
+The Self-Attention mechanism is the core component of the Transformer model. The unique idea behind this mechanism is its ability to remember and focus on specific parts of the input data. Given a sequence of elements, the self-attention mechanism estimates the relevance of one element to all other elements in the sequence. In other words, self-attention is used to calculate weights for each element in the sequence based on the global information of the entire sequence.
+
+Specifically, for an input sequence \( X \in \mathbb{R}^{n \times d} \) consisting of \( n \) elements, where each element is represented by a feature vector of dimension \( d \), self-attention determines the relationships between elements to encode the entire sequence into generalized contextual information. This process relies on three vectors Query (Q), Key (K), and Value (V), and is computed using the \textbf{Scaled Dot-Product Attention} operation as illustrated in the Figure \ref{fig:scale-dot-product-attention}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.35\linewidth]{related-work//images/scale-dot-product-attention.png}
+    \caption{Scale Dot-Product Attention}
+    \label{fig:scale-dot-product-attention}
+\end{figure}
+
+% These vectors function similarly to a data retrieval system: the system compares the Query vector with a set of Keys to determine relevance and returns corresponding values from the Values. This process is carried out using the \textbf{Scaled Dot-Product Attention} operation.
+
+The output of self-attention is a weighted sum of the Value vectors, where the weight of each Value is computed as a function of the corresponding Key and Query vectors. The Query, Key, and Value vectors are derived from the input \( X \) using three corresponding weight matrices \( W^Q \in \mathbb{R}^{d \times d_q} \), \( W^K \in \mathbb{R}^{d \times d_k} \), and \( W^V \in \mathbb{R}^{d \times d_v} \), where \( d_q = d_k \). Thus, we have $Q = XW^Q$, $K = XW^K$, $V = XW^V$ The output is computed using the formula:
+\begin{equation}
+    \text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_q}}\right)V
+\end{equation}
+
+\textbf{Cross Attention} is an extension of the Self Attention mechanism, also known as \textbf{Scaled Dot-Product Cross-Attention}. Unlike self-attention, which focuses on relationships within a single sequence, cross-attention enables the model to consider interactions between elements from two distinct sequences, where the Query comes from one sequence, and the Key and Value come from another, enabling interaction between different inputs.
+
+\noindent \textbf{Multi-Head Self Attention}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.35\linewidth]{related-work//images/multi-head-self-attention.png}
+    \caption{Multi-Head Self Attention Block}
+    \label{fig:multi-head-self-attention}
+\end{figure}
+
+In practice, to extract diverse features or uncover more complex relationships between elements in a sequence, the input data can be passed through multiple \textbf{Scaled Dot-Product Attention} blocks simultaneously. Each of these blocks will have its own set of weight matrices \( W_{Q_i} \), \( W_{K_i} \), \( W_{V_i} \), where \( i = 0...(h-1) \), and \( h \) is the number of self-attention blocks used, with \( W_i^Q \in \mathbb{R}^{d \times d_q} \), \( W_i^K \in \mathbb{R}^{d \times d_k} \), \( W_i^V \in \mathbb{R}^{d \times d_v} \), and now \( d_k = d_q = \frac{d}{h} \).
+
+The outputs from each attention block are then concatenated into a single matrix, which is subsequently multiplied by a weight matrix \( W_O \) to perform the final linear transformation:
+
+\begin{equation}
+    \text{MultiHead}(Q, K, V) = \text{Concat}(\text{head}_1, ..., \text{head}_h) W_O
+\end{equation}
+
+\subsubsection{Vision Transformer}
+
+There have been significant efforts to introduce Transformer architecture and the Self-Attention mechanism into Computer Vision problems, but for many years, there were no truly remarkable results. It was not until Dosovitskiy et al. published the research \textit{"An Image is Worth 16x16 Words"} \cite{dosovitskiy2020image} that the game-changing Vision Transformer (ViT) architecture was proposed, rershaping the dominance of CNN-based models.
+
+In particular, it is possible to divide the input images into non-overlapping patches, which are then embedded into tokens. With the Multi-Head Self-Attention mechanism explained above, ViT can model a patch as an input token and compute how much a portion of an image attends to the others, enabling it to work more at a global level than at a local one, as convolutions do. Given an image $x \in \mathbb{R}^{H \times W \times C}$, it is divided into $N = HW/P^2$ patches, each of resolution $P \times P$. Each patch is linearly embedded into a vector of dimension $D$, and these embeddings serve as inputs to the Transformer model. 
+
+% A class token ($x_{\text{class}}$) is prepended to the sequence, and position embeddings are added to retain positional information.
+
+% The Transformer encoder consists of alternating layers of Multi-Head Self Attention (MSA) and Multi-Layer Perceptron (MLP) blocks, with LayerNorm (LN) and residual connections. The MLP contains two layers with GELU non-linearity and is defined as:
+% \[
+% z_0 = [x_{\text{class}}, x_1 E, x_2 E, \ldots, x_N E] + E_{\text{pos}}, \quad E_{\text{pos}} \in \mathbb{R}^{(N+1) \times D}
+% \]
+% \[
+% z_\ell = \text{MSA}(\text{LN}(z_{\ell-1})) + z_{\ell-1}, \quad \ell = 1, \ldots, L
+% \]
+% \[
+% z_\ell' = \text{MLP}(\text{LN}(z_\ell)) + z_\ell, \quad \ell = 1, \ldots, L
+% \]
+% \[
+% y = \text{LN}(z_L)
+% \]
+
+% Position embeddings are used to capture positional information, and standard learnable embeddings are found to be effective compared to more advanced 2D-aware position embeddings.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{related-work//images/vits.png}
+    \caption{Vision Transformer Architecture by Dosovitskiy et al. in 2021 \cite{dosovitskiy2020image}}
+    \label{fig:vits}
+\end{figure}
+
+% Mặc dù ViT là một kiến trúc mạnh mẽ nhưng cũng tồn tại một số điểm yếu và hạn chế: (1) ViT cần rất nhiều dữ liệu để huấn luyện hiệu quả, khi không có đủ dữ liệu, nó dễ bị overfitting so với các kiến trúc CNN truyền thống như ResNet; (2) ViT yêu cầu tài nguyên lớn hơn so với CNN trong cả quá trình huấn luyện và suy luận, bởi kiến trúc attention thực hiện phép toán ma trận phức tạp với độ phức tạp tính toán \(O(n^2 \cdot d)\), trong đó \(n\) là số lượng patch (hoặc token) và \(d\) là chiều không gian ẩn; (3) ViT có thể gặp khó khăn khi xử lý các chi tiết nhỏ hoặc mối quan hệ cục bộ mà không có các cải tiến như hybrid architectures.
+
+Although ViT is a powerful architecture, it also has several weaknesses and limitations: (1) ViT requires a large amount of data to train effectively; without sufficient data, it is prone to overfitting compared to traditional CNN architectures like ResNet; (2) ViT demands more computational resources than CNNs during both training and inference, as the attention mechanism involves complex matrix operations with a computational complexity of \(O(n^2 \cdot d)\), where \(n\) is the number of patches (or tokens) and \(d\) is the hidden dimension; (3) ViT may struggle to handle fine details or local relationships without enhancements like hybrid architectures.
+
+\subsubsection{Swin Transformer}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{theoretical-background//images/swin-transformer.png}
+    \caption{Swin Transformer Architecture by Liu et al. in 2021 \cite{liu2021swin}}
+    \label{fig:swin-transformer-architecture}
+\end{figure}
+
+% Nhận thấy những yếu điểm của mô hình ViT, Liu et al. đã phát triển Swin Transformer \cite{liu2021swin}, một hierarchical Transformer cho bài toán vision với basic building block gồm các block Window Multi-Head Self Attention (W-MSA) và Shifted Window Multi-Head Self Attention (SW-MSA). The Figure \ref{fig:swin-transformer-architecture} shows the overall architecture of the proposed Swin Transformer. Swin Transformer chia ảnh đầu vào thành các patch kích thước $4 \times 4 \times 3$ (RGB) qua Patch Partition layer, rồi chiếu vào không gian $C$ chiều bằng Linear Embedding layer. Kiến trúc gồm 4 stage, kết hợp Patch Merging layer và Swin Transformer block, nơi mỗi block chứa MSA, layer normalization, và MLP. Patch Merging layer giảm số lượng token bằng cách gộp 4 patch thành 1, giảm kích thước đầu ra qua các stage từ $H/4 \times W/4$ đến $H/32 \times W/32$, đồng thời tăng chiều dài token. Phân cấp này giúp mạng học được các đặc trưng đa cấp, tương tự cách pooling và conv hoạt động trong mạng CNN, tối ưu cho việc phát hiện các đối tượng kích thước khác nhau.
+
+% Recognizing the limitations of the ViT model, Liu et al. introduced the Swin Transformer \cite{liu2021swin}, a hierarchical Transformer designed for vision tasks, with its basic building blocks comprising Window Multi-Head Self Attention (W-MSA) and Shifted Window Multi-Head Self Attention (SW-MSA). Figure \ref{fig:swin-transformer-architecture} illustrates the overall architecture of the proposed Swin Transformer.
+
+Recognizing the limitations of the ViT model, Liu et al. introduced the Swin Transformer \cite{liu2021swin}, a hierarchical Transformer designed for vision tasks. Firstly, the input RGB image is divided into patches of size $4 \times 4 \times 3$, followed by projecting these patches into a $C$-dimensional space through a Linear Embedding layer. Its architecture consists of 4 stages, each constructed by combining Patch Merging layers and Swin Transformer blocks, where each block integrates MSA, layer normalization, and MLP.
+
+The Patch Merging layer reduces the number of tokens by merging 4 neighboring patches into one, progressively downsampling the output across stages from $H/4 \times W/4$ to $H/32 \times W/32$, while simultaneously increasing the token dimensions. This hierarchical design allows the network to learn multi-scale features, akin to how pooling and convolutional layers function in CNNs.
+
+
+% The patch merging block in the Swin Transformer enables hierarchical feature maps by progressively merging and downsampling $n \times n$ neighboring patches. Unlike ViT's consistent low-resolution feature maps, this approach captures both fine details and higher-level abstractions. For $n = 2$ (see Figure 7), the process groups $2 \times 2$ patches, concatenates features along the depth dimension, and combines them into a downsampled map, reducing the resolution from $H \times W \times C$ to $\frac{H}{n} \times \frac{W}{n} \times (n^2 \times C)$.
+
+
+The Swin Transformer block is made up of two separate blocks, i.e. Window Multi-Head Self Attention (W-MSA) and Shifted Window Multi-Head Self Attention (SW-MSA). Standard Multi-Head Self Attention (MSA) in ViT uses global attention across all patches, while W-MSA limits attention to individual patch windows (Layer 1 in Figure \ref{fig:w-msa}), reducing computational complexity from quadratic to linear. However, restricting self-attention to within individual windows may impact overall modeling performance. To overcome this, the Swin Transformer introduces a second block with an SW-MSA module after the W-MSA module. SW-MSA introduces cross-window connections by shifting windows diagonally by $W/2$, where $W$ is the window size (
+Layer 1.1 in Figure \ref{fig:w-msa}). To address patches left outside any window, the Swin Transformer uses a cyclic shift, moving these patches into incomplete windows. This shift enables cross-window interactions while masking ensures self-attention remains localized to neighboring patches (Figure \ref{fig:cyclic-shift}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{related-work//images/swin-transformer-wmsa.png}
+    \caption{An illustration of the Shifted Window approach for computing self-attention \cite{liu2021swin}}
+    \label{fig:w-msa}
+\end{figure}
+
+% The Swin Transformer block is made up of two separate blocks, i.e. Window Multi-Head Self Attention (W-MSA) and Shifted Window Multi-Head Self Attention (SW-MSA). Standard Multi-Head Self Attention (MSA) in ViT uses global attention across all patches, while W-MSA limits attention to individual patch windows (Layer 1 in Figure \ref{fig:w-msa}), reducing computational complexity from quadratic to linear. However, restricting self-attention to within individual windows may impact overall modeling performance. To overcome this, the Swin Transformer introduces a second block with an SW-MSA module after the W-MSA module. SW-MSA introduces cross-window connections by shifting windows diagonally by $W/2$, where $W$ is the window size (
+% Layer 1.1 in Figure \ref{fig:w-msa}). To address patches left outside any window, the Swin Transformer uses a cyclic shift, moving these patches into incomplete windows. This shift enables cross-window interactions while masking ensures self-attention remains localized to neighboring patches (Figure \ref{fig:cyclic-shift}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{theoretical-background//images/swin-transformer-cyclic-shift.png}
+    \caption{Illustration of Cyclic shift process}
+    \label{fig:cyclic-shift}
+\end{figure}

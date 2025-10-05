@@ -1,0 +1,63 @@
+\section{SwinMTL: A Shared Architecture for Simultaneous Depth Estimation and Semantic Segmentation from Monocular Camera Images}
+
+\subsection{Contributions}
+
+The authors propose a novel multi-task learning framework that leverages a shared encoder-decoder architecture to perform dense semantic segmentation and depth estimation simultaneously from a single RGB image. This unified design helps reduce memory usage during inference, making the model more efficient. Second, they incorporate adversarial training into the learning process by introducing a critic network that refines the model's predictions. This setup encourages the model to produce more accurate outputs for both tasks. Finally, their approach is evaluated on both indoor (NYUv2) and outdoor (Cityscapes) benchmark datasets, showing improved performance over existing state-of-the-art methods in both segmentation and depth estimation.
+
+\subsection{Method}
+
+The authors use the Swin Transformer as the backbone. Its hierarchical design and attention mechanisms help capture complex spatial patterns, which are important for depth estimation and semantic segmentation.
+
+To support separate outputs for each task, they add two task-specific MLP layers after the decoder. One MLP is used for depth prediction, and the other for segmentation. This design keeps the model memory-efficient while still producing accurate predictions. The shared backbone helps the model learn general features, and the task-specific heads allow it to focus on each task separately.
+
+\textbf{Depth Estimation Loss}: They use pixel-wise scale-invariant loss
+
+\begin{equation}
+L_{\text{depth}}(\hat{z}, z_{\text{gt}}) = \frac{1}{N} \sum_{i,j} (e_{i,j}^2) - \frac{\alpha}{N^2} \left( \sum_{i,j} e_{i,j} \right)^2
+\end{equation}
+
+\begin{equation}
+\text{where } e_{i,j} = \log \hat{z}^{i,j} - \log z_{\text{gt}}^{i,j}
+\end{equation}
+
+\textbf{Segmentation Loss}: They use the standard cross-entropy loss
+
+\begin{align}
+L_{\text{seg}}(p, x) = -\sum_i p_i \log(q_i) \\
+\text{where } q_i = \log\left( \frac{e^{x_i}}{\sum_j e^{x_j}} \right)
+\end{align}
+
+They also apply a generative adversarial training method using Wasserstein GAN (WGAN) to improve overall accuracy. They establishes a dynamic interplay between two competing networks: the generator (g), represented by SwinMTL, and the discriminator (referred to as a critic in the Figure~\ref{fig:swinmtl-architecture}. The critic network receives the concatenated depth and segmentation maps of both ground truths and predictions as input. The depth values are log-scaled before entering the critic to reduce the impact of large depth outliers and help balance the distribution, especially since real-world depth often spans a wide range.
+
+\begin{align}
+d_{\text{log}} = \frac{\log\left(\frac{d_{\text{metric}}}{d_{\text{min}}}\right)}{\log\left(\frac{d_{\text{max}}}{d_{\text{min}}}\right)}
+\end{align}
+
+\textbf{Generator Loss}: The generator aims to minimize the critic’s score on its predictions.
+
+\begin{align}
+L_{\text{critic}} = - \mathbb{E}(c(\hat{x}))    
+\end{align}
+
+
+\textbf{Critic Loss}:  gradient penalty (GP) is used to enforce Lipschitz continuity on the critic, helping stabilize training and prevent gradient explosions.
+
+\begin{align}
+L_{\text{critic}}(\hat{x}, x) &= \mathbb{E}(c(x)) - \mathbb{E}(c(\hat{x})) + \lambda \cdot GP \\
+GP &= \mathbb{E}\left[\left(\left\| \nabla_{\tilde{x}} c(\tilde{x}) \right\|_2 - 1 \right)^2\right] \\
+\tilde{x} &= \epsilon x + (1 - \epsilon)\hat{x}
+\end{align}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{related-work/images/swinmtl-architecture.png}
+    \caption{SwinMTL Architecture \cite{taghavi2024swinmtl}}
+    \label{fig:swinmtl-architecture}
+\end{figure}
+
+
+\subsection{Analysis}
+
+% SwinMTL là một mô hình khá đơn giản nhưng mang lại kết quả ấn tượng trên benchmark. Họ đã sử dụng pretrained của Swin Transformer bởi khả năng vượt trội của nó, kết hợp với 2 lớp MLP để phục vụ cho từng task riêng biệt. Bên cạnh đó, họ sử dụng WGAN để tinh chỉnh lại dự đoán của mô hình, khiến cho độ chính xác được cải thiện hơn. Điểm mới ở đây chắc có lẽ là sử dụng kiến trúc chính của SwinMTL làm generator, và refine lại output bằng một mạng critic. 
+
+The SwinMTL framework presents a well-designed multi-task learning approach that effectively leverages the Swin Transformer’s hierarchical attention capabilities for simultaneous monocular depth estimation and semantic segmentation. One of its main contributions is the shared encoder-decoder architecture with task-specific MLP heads, which balances computational efficiency and prediction quality. The integration of Wasserstein GAN (WGAN) for adversarial training is a notable innovation that enhances prediction accuracy by aligning the model’s outputs more closely with real data distributions. Additionally, the use of logarithmic depth scaling and MixUp augmentation demonstrates attention to practical challenges such as depth range imbalance and overfitting. However, the method also has some limitations: the adversarial setup, while effective, introduces additional complexity and training instability risks. Moreover, the model’s dependence on high-capacity backbones like Swin Transformer may limit real-time applicability on edge devices or systems with constrained resources.

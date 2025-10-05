@@ -1,0 +1,28 @@
+\section{ZoeDepth: Zero-shot Transfer by Combining Relative and Metric Depth}
+\subsection{Contributions} 
+Bhat et al. introduced ZoeDepth \cite{bhat2023zoedepth} as an extension of MiDaS v3.1 (using the BEiT L encoder) for metric depth estimation. They proposed a metric head for the DPT architecture, which enabled them to achieve state-of-the-art results on the NYUDepth v2 dataset \cite{silberman2012indoor}. Additionally, their architecture demonstrated impressive zero-shot performance across eight different datasets.
+
+\subsection{Method}
+The key idea is learning distribution rather than directly regressing a single value. The proposed approach reformulates depth estimation from a regression task into a classification task. The depth range and the number of discrete bins are predefined. Each pixel is then associated with a probability distribution over these depth bins, and the final metric depth value is computed as a linear combination of the bin center values weighted by their corresponding probabilities.
+
+% ZoeDepth's metric head starts with inputting the bottleneck and the succeeding four hierarchy levels of the DPT decoder. Then at each level (start from the bottleneck), the model predicts the bin centers, together with the attractors (attractors are used to refine the bin center). Then the set of bin centers of the lower level together with the input of the current level from the decoder are being used to predict the next bin centers and the attractors. This process is repeated until the last level, and we get and set of final bin centers. 
+% The relative depth map from the decoder and the last features from the decoder are then used to calculate the distribution of the bin centers. The authors also imply binomial softmax to achieve a smoother distribution (there're an order relation between depth bins and softmax treats these bins independently).
+% The final set of bin centers and the distribution are then linearly combine to achieve the final metric depth map.
+
+ZoeDepth’s metric head takes as input the bottleneck and the four subsequent hierarchical levels from the DPT decoder. At each level, starting from the bottleneck, the model predicts a set of bin centers along with corresponding attractors, which are used to refine those centers. At each successive level, the bin centers from the previous level and the decoder’s features at the current level are used to predict new bin centers and attractors. This iterative process continues until the final level, producing the final set of refined bin centers.
+
+The relative depth map and the last feature map from the decoder are then used to compute a probability distribution over the final bin centers. To ensure a smoother and more structured distribution, the authors apply log-binomial, which captures the ordinal nature of depth bins, unlike standard softmax, which treats each bin independently.
+
+Finally, the metric depth map is obtained by taking the weighted sum of the final bin centers using the predicted distribution.
+
+The training process involves fine-tuning the DPT model (BEiT-Large variant) on metric depth datasets such as NYUDepth v2 \cite{silberman2012indoor} and KITTI \cite{menze2015object}, using various configurations. The best-performing version is the one fine-tuned on these datasets using a DPT model pretrained on 12 diverse datasets.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{related-work/images/zoe-arc.png}
+    \caption{ZoeDepth Architecture}
+    \label{fig:zoe-arc}
+\end{figure}
+
+\subsection{Analysis}
+The new proposed metric head has achieved some remarkable results on 2 major benchmarks NYUDepth v2 \cite{silberman2012indoor} and KITTI \cite{menze2015object}. Furthermore, it demonstrated notable generalization capability to unseen datasets across both indoor and outdoor domains.
